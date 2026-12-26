@@ -315,6 +315,8 @@
       color: #FFFFFF;
       box-shadow: 0 2px 6px rgba(107, 130, 113, 0.25);
     }
+    .vote-card * { pointer-events: none; }
+    .vote-card a, .vote-card button { pointer-events: auto; }
     .vote-card {
       position: relative;
       border-radius: 14px;
@@ -1432,6 +1434,13 @@
       saveState();
       renderVoting();
     }
+    function toggleVoteByIndex(part, idx) {
+      const v = part === "A" ? state.voteA : state.voteB;
+      v.options = normalizeArray(v.options);
+      const opt = v.options[idx];
+      if (!opt) return showToast("找不到該選項，請重新匯入或整理頁面");
+      toggleVote(part, opt.id);
+    }
     function toggleVote(part, optId) {
       if (isVoteExpiredOrClosed(part)) return showToast("投票已結束，無法再投票");
       const v = part === "A" ? state.voteA : state.voteB;
@@ -1545,7 +1554,7 @@
             ? `<svg class="w-3 h-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5L6.5 11.5L12.8 4.8"/></svg>`
             : ``;
           return `
-            <button type="button" ${lockedA ? "disabled" : `data-vote-part="A" data-vote-idx="${idx}"`} class="vote-card w-full text-left px-3 py-2.5 transition ${isWin ? "winner-card" : (picked ? "is-picked" : "")} ${lockedA ? "cursor-default opacity-90" : "active:scale-[0.99] cursor-pointer"}">
+            <button type="button" onclick="toggleVoteByIndex('A', ${idx})" class="vote-card w-full text-left px-3 py-2.5 transition ${isWin ? "winner-card" : (picked ? "is-picked" : "")} ${lockedA ? "cursor-not-allowed opacity-90" : "active:scale-[0.99] cursor-pointer"}">
               <div class="flex items-center justify-between gap-2.5 text-xs">
                 <span class="flex items-center gap-2.5 min-w-0">
                   <span class="vote-check-box ${picked ? "is-checked" : ""}">${checkSvg}</span>
@@ -1587,7 +1596,7 @@
             : ``;
           return `
             <div class="vote-card p-3 transition ${isWin ? "winner-card" : (picked ? "is-picked" : "")}">
-              <button type="button" ${lockedB ? "disabled" : `data-vote-part="B" data-vote-idx="${idx}"`} class="w-full text-left ${lockedB ? "cursor-default opacity-90" : "cursor-pointer"}">
+              <button type="button" onclick="toggleVoteByIndex('B', ${idx})" class="w-full text-left ${lockedB ? "cursor-not-allowed opacity-90" : "cursor-pointer"}">
                 <div class="flex items-center justify-between gap-2.5 text-xs">
                   <span class="flex items-center gap-2.5 min-w-0">
                     <span class="vote-check-box ${picked ? "is-checked" : ""}">${checkSvg}</span>
@@ -1699,20 +1708,7 @@
       } else {
         loadLocalState();
       }
-      document.getElementById("voteAOptions").addEventListener("click", e => {
-        const btn = e.target.closest("[data-vote-part='A']");
-        if (!btn || btn.disabled) return;
-        const idx = Number(btn.dataset.voteIdx);
-        const opt = (state.voteA.options || [])[idx];
-        if (opt) toggleVote("A", opt.id);
-      });
-      document.getElementById("voteBOptions").addEventListener("click", e => {
-        const btn = e.target.closest("[data-vote-part='B']");
-        if (!btn || btn.disabled) return;
-        const idx = Number(btn.dataset.voteIdx);
-        const opt = (state.voteB.options || [])[idx];
-        if (opt) toggleVote("B", opt.id);
-      });
+
       localStorage.setItem("carnet_room", currentRoom);
       applyViewModeUI();
       renderAll();
