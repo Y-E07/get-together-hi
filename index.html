@@ -396,9 +396,36 @@
             <input id="placeAddress" type="text" class="input-field" placeholder="地址／區域（例如：桃園市桃園區中正路1120號）" />
             <input id="placeLink" type="url" class="input-field" placeholder="貼上參考連結（Google Maps、IG、食記網址）" />
             <input id="placeNote" type="text" class="input-field" placeholder="備註（例如：好停車、必點提拉米蘇）" />
-            <div>
-              <input id="placeCustomTags" type="text" class="input-field" placeholder="自訂標籤（逗號分隔，如：早午餐,包廂）" />
-              <p class="text-[11px] text-[#787069] mt-1">系統會依店名與備註自動偵測：早午餐、咖啡、火鍋、燒肉、餐酒館、義式、日式、泰式、甜點、素食、好停車等。</p>
+            <div class="space-y-2">
+              <div class="text-[11px] font-semibold text-[#5C554F]">選擇標籤（可複選）</div>
+              <div id="placePresetTags" class="flex flex-wrap gap-1.5">
+                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[#E6DFD3] bg-[#FCFBF8] text-xs cursor-pointer select-none">
+                  <input type="checkbox" value="餐廳" class="place-tag-cb accent-[#6B8271]" />
+                  <span>餐廳</span>
+                </label>
+                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[#E6DFD3] bg-[#FCFBF8] text-xs cursor-pointer select-none">
+                  <input type="checkbox" value="咖啡廳" class="place-tag-cb accent-[#6B8271]" />
+                  <span>咖啡廳</span>
+                </label>
+                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[#E6DFD3] bg-[#FCFBF8] text-xs cursor-pointer select-none">
+                  <input type="checkbox" value="火鍋" class="place-tag-cb accent-[#6B8271]" />
+                  <span>火鍋</span>
+                </label>
+                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[#E6DFD3] bg-[#FCFBF8] text-xs cursor-pointer select-none">
+                  <input type="checkbox" value="停車" class="place-tag-cb accent-[#6B8271]" />
+                  <span>停車</span>
+                </label>
+                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[#E6DFD3] bg-[#FCFBF8] text-xs cursor-pointer select-none">
+                  <input type="checkbox" value="逛街" class="place-tag-cb accent-[#6B8271]" />
+                  <span>逛街</span>
+                </label>
+                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[#E6DFD3] bg-[#FCFBF8] text-xs cursor-pointer select-none">
+                  <input type="checkbox" value="甜點" class="place-tag-cb accent-[#6B8271]" />
+                  <span>甜點</span>
+                </label>
+              </div>
+              <input id="placeCustomTags" type="text" class="input-field" placeholder="其他自訂標籤（逗號分隔，如：不限時,包廂）" />
+              <p class="text-[11px] text-[#787069]">可勾選上方標籤，或於下方輸入自訂標籤；系統亦會依店名與備註自動補充對應標籤。</p>
             </div>
             <div class="flex items-center gap-4 text-xs pt-0.5">
               <label class="flex items-center gap-1.5 cursor-pointer bg-[#FCFBF8] px-2.5 py-1 rounded-lg border border-[#E6DFD3]">
@@ -685,17 +712,13 @@
     };
 
     const AUTO_TAG_RULES = [
-      { tag: "早午餐", words: ["早午餐", "brunch", "班尼迪克", "蛋餅", "吐司", "晨", "morni"] },
-      { tag: "咖啡", words: ["咖啡", "cafe", "coffee", "拿鐵", "手沖", "肉桂捲"] },
+      { tag: "餐廳", words: ["餐廳", "早午餐", "brunch", "義式", "日式", "泰式", "燒肉", "餐酒", "morni"] },
+      { tag: "咖啡廳", words: ["咖啡", "cafe", "coffee", "拿鐵", "手沖", "肉桂捲"] },
       { tag: "火鍋", words: ["火鍋", "鍋物", "涮涮鍋", "麻辣", "石頭鍋", "酸菜白肉"] },
-      { tag: "燒肉", words: ["燒肉", "烤肉", "bbq", "燒烤", "串燒", "居酒屋"] },
-      { tag: "餐酒館", words: ["餐酒", "bistro", "bar", "調酒", "微醺", "酒館"] },
-      { tag: "義式", words: ["義式", "義大利麵", "pizza", "披薩", "燉飯", "提拉米蘇"] },
-      { tag: "日式", words: ["日式", "拉麵", "壽司", "定食", "生魚片", "丼", "烏龍"] },
-      { tag: "泰式", words: ["泰式", "泰", "打拋", "冬蔭", "月亮蝦餅"] },
-      { tag: "甜點", words: ["甜點", "蛋糕", "千層", "布丁", "舒芙蕾", "抹茶", "司康"] },
-      { tag: "素食", words: ["素食", "蔬食", "vegan", "全素", "蛋奶素"] },
-      { tag: "好停車", words: ["停車", "停車場", "車位"] }
+      { tag: "停車", words: ["停車", "停車場", "車位"] },
+      { tag: "逛街", words: ["逛街", "百貨", "商場", "市集", "outlet"] },
+      { tag: "甜點", words: ["甜點", "蛋糕", "千層", "布丁", "舒芙蕾", "抹茶", "司康", "提拉米蘇"] },
+      { tag: "不限時", words: ["不限時", "久坐", "可久坐"] }
     ];
 
     const DEFAULT_STATE = () => {
@@ -728,7 +751,7 @@
         zones: ["桃園藝文特區"],
         activeZone: "桃園藝文特區",
         customAliases: {},
-        zoneTagFilter: "",
+        zoneTagFilters: [],
         voteA: {
           start: fmtDate(today),
           end: fmtDate(end),
@@ -838,6 +861,7 @@
           state.places = normalizeArray(parsed.places);
           state.zones = normalizeArray(parsed.zones);
           state.customAliases = parsed.customAliases || {};
+          state.zoneTagFilters = Array.isArray(parsed.zoneTagFilters) ? parsed.zoneTagFilters : (parsed.zoneTagFilter ? [parsed.zoneTagFilter] : []);
           state.voteA.excluded = normalizeArray(state.voteA.excluded);
           state.voteA.options = normalizeArray(state.voteA.options);
           state.voteA.votes = normalizeVotesMap(state.voteA.votes);
@@ -883,6 +907,7 @@
           state.places = Array.isArray(val.places) ? val.places : [];
           state.zones = Array.isArray(val.zones) ? val.zones : [];
           state.customAliases = val.customAliases || {};
+          state.zoneTagFilters = Array.isArray(val.zoneTagFilters) ? val.zoneTagFilters : (val.zoneTagFilter ? [val.zoneTagFilter] : []);
           state.voteA.excluded = normalizeArray(state.voteA.excluded);
           state.voteA.options = normalizeArray(state.voteA.options);
           state.voteA.votes = normalizeVotesMap(state.voteA.votes);
@@ -1040,9 +1065,10 @@
       const recommended = document.getElementById("placeRecommended").checked;
       if (!name) return showToast("請先輸入店名");
 
+      const selectedPresetTags = Array.from(document.querySelectorAll(".place-tag-cb:checked")).map(cb => cb.value);
       const autoTags = detectTags(`${name} ${note}`);
       const customTags = customRaw ? customRaw.split(/[,，、\s]+/).map(t => t.trim()).filter(Boolean) : [];
-      const tags = Array.from(new Set([...autoTags, ...customTags]));
+      const tags = Array.from(new Set([...selectedPresetTags, ...autoTags, ...customTags]));
 
       if (editingPlaceId) {
         const idx = state.places.findIndex(p => p.id === editingPlaceId);
@@ -1074,7 +1100,12 @@
       document.getElementById("placeAddress").value = p.address || "";
       document.getElementById("placeLink").value = p.link || "";
       document.getElementById("placeNote").value = p.note || "";
-      document.getElementById("placeCustomTags").value = (p.tags || []).join(", ");
+      const presetValues = Array.from(document.querySelectorAll(".place-tag-cb")).map(cb => cb.value);
+      const pTags = p.tags || [];
+      document.querySelectorAll(".place-tag-cb").forEach(cb => {
+        cb.checked = pTags.includes(cb.value);
+      });
+      document.getElementById("placeCustomTags").value = pTags.filter(t => !presetValues.includes(t)).join(", ");
       document.getElementById("placeVisited").checked = !!p.visited;
       document.getElementById("placeRecommended").checked = !!p.recommended;
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1088,6 +1119,7 @@
       ["placeName", "placeAddress", "placeLink", "placeNote", "placeCustomTags"].forEach(id => {
         document.getElementById(id).value = "";
       });
+      document.querySelectorAll(".place-tag-cb").forEach(cb => { cb.checked = false; });
       document.getElementById("placeVisited").checked = false;
       document.getElementById("placeRecommended").checked = false;
     }
@@ -1182,7 +1214,7 @@
     function clearAllZones() {
       state.zones = [];
       state.activeZone = "";
-      state.zoneTagFilter = "";
+      state.zoneTagFilters = [];
       saveState();
       renderZones();
       renderZoneResults(true);
@@ -1225,7 +1257,15 @@
     }
     let _currentZoneTags = [];
     function setZoneTagFilter(tag) {
-      state.zoneTagFilter = state.zoneTagFilter === tag ? "" : tag;
+      const cur = Array.isArray(state.zoneTagFilters) ? [...state.zoneTagFilters] : [];
+      const idx = cur.indexOf(tag);
+      if (idx === -1) cur.push(tag);
+      else cur.splice(idx, 1);
+      state.zoneTagFilters = cur;
+      renderZoneResults(true);
+    }
+    function clearZoneTagFilters() {
+      state.zoneTagFilters = [];
       renderZoneResults(true);
     }
     function setZoneTagFilterByIndex(idx) {
@@ -1283,12 +1323,20 @@
       let matched = getMatchedZonePlaces();
       const allTags = Array.from(new Set(matched.flatMap(p => p.tags || [])));
       _currentZoneTags = allTags;
-      document.getElementById("zoneTagFilterBar").innerHTML = allTags.map((t, i) => `
-        <button onclick="setZoneTagFilterByIndex(${i})" class="text-[11px] px-2.5 py-0.5 rounded-full border ${state.zoneTagFilter === t ? "bg-[#6B8271] text-white border-[#6B8271]" : "bg-white text-[#5C554F] border-[#E6DFD3]"}">#${escapeHtml(t)}</button>
-      `).join("");
+      const activeFilters = Array.isArray(state.zoneTagFilters) ? state.zoneTagFilters : [];
+      const clearBtn = activeFilters.length
+        ? `<button onclick="clearZoneTagFilters()" class="text-[11px] px-2.5 py-0.5 rounded-full border border-[#B86B56] bg-[#F7ECE8] text-[#B86B56] font-semibold">清除篩選 (${activeFilters.length})</button>`
+        : "";
+      document.getElementById("zoneTagFilterBar").innerHTML = allTags.map((t, i) => {
+        const isOn = activeFilters.includes(t);
+        return `<button onclick="setZoneTagFilterByIndex(${i})" class="text-[11px] px-2.5 py-0.5 rounded-full border ${isOn ? "bg-[#6B8271] text-white border-[#6B8271] font-semibold" : "bg-white text-[#5C554F] border-[#E6DFD3]"}">${isOn ? "✓ " : ""}#${escapeHtml(t)}</button>`;
+      }).join("") + clearBtn;
 
-      if (state.zoneTagFilter) {
-        matched = matched.filter(p => (p.tags || []).includes(state.zoneTagFilter));
+      if (activeFilters.length) {
+        matched = matched.filter(p => {
+          const pTags = p.tags || [];
+          return activeFilters.every(f => pTags.includes(f));
+        });
       }
 
       document.getElementById("zoneMatchedCount").textContent = matched.length;
