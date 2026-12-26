@@ -4,1866 +4,1473 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Carnet de Repas · 聚餐地圖手帳</title>
-
-  <!-- Google Fonts: Playfair Display, Noto Serif TC, Noto Sans TC -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&display=swap" rel="stylesheet" />
-
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            cream: '#FAF7F2',
-            paper: '#FFFFFF',
-            ink: '#2C2825',
-            muted: '#857E75',
-            sand: '#E4DCD0',
-            sage: '#5C6E58',
-            'sage-light': '#EDF1EC',
-            terracotta: '#C97D60',
-            'terracotta-dark': '#A85F45',
-            'terracotta-light': '#F8EBE6',
-            butter: '#F4EDE1',
-            gold: '#C49A45',
-            'gold-light': '#FBF5E6'
-          },
-          fontFamily: {
-            sans: ['"Noto Sans TC"', 'system-ui', 'sans-serif'],
-            serif: ['"Noto Serif TC"', 'serif'],
-            display: ['"Playfair Display"', '"Noto Serif TC"', 'serif']
-          }
-        }
-      }
-    };
-  </script>
-
-  <!-- html2canvas CDN -->
-  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@500;600;700&family=Playfair+Display:ital,wght@0,600;1,500&display=swap" rel="stylesheet" />
   <style>
-    *, *::before, *::after {
-      box-sizing: border-box;
+    :root {
+      --paper: #FAF7F2;
+      --paper-card: #FFFFFF;
+      --ink: #2C2825;
+      --ink-muted: #787069;
+      --sage: #6B8271;
+      --sage-light: #EBF0EC;
+      --terracotta: #B86B56;
+      --terracotta-light: #F7ECE8;
+      --gold: #C29B48;
+      --gold-light: #FAF3E0;
+      --line: #E6DFD3;
     }
-
-    html, body {
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
       margin: 0;
-      padding: 0;
-      background-color: #FAF7F2;
-      color: #2C2825;
-      background-image: radial-gradient(#DDD4C6 0.85px, transparent 0.85px);
+      background-color: #EFEAE1;
+      color: var(--ink);
+      font-family: 'Noto Sans TC', sans-serif;
+      background-image: radial-gradient(#D9D0C1 0.8px, transparent 0.8px);
       background-size: 18px 18px;
-      -webkit-tap-highlight-color: transparent;
-      overflow-x: hidden;
-      font-family: "Noto Sans TC", system-ui, sans-serif;
     }
-
-    /* 法式手帳卡片：雙線邊框與柔和陰影 */
-    .french-card {
+    .font-serif-title {
+      font-family: 'Playfair Display', 'Noto Serif TC', serif;
+    }
+    .notebook-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background-color: var(--paper);
+      box-shadow: 0 0 32px rgba(44, 40, 37, 0.08);
       position: relative;
-      background-color: #FFFFFF;
-      border: 1px solid #E4DCD0;
-      box-shadow: 0 4px 16px rgba(92, 110, 88, 0.06), inset 0 0 0 3px #FFFFFF, inset 0 0 0 4px #F2ECE1;
-      max-width: 100%;
+      overflow-x: hidden;
     }
-
-    /* 微透明斜角紙膠帶 (Washi Tape) */
     .washi-tape {
+      position: relative;
+    }
+    .washi-tape::before {
+      content: "";
       position: absolute;
       top: -10px;
       left: 50%;
-      transform: translateX(-50%) rotate(-1.4deg);
-      width: 88px;
-      height: 19px;
-      background: linear-gradient(135deg, rgba(201, 125, 96, 0.36), rgba(244, 237, 225, 0.72));
-      border-left: 1px dashed rgba(168, 95, 69, 0.35);
-      border-right: 1px dashed rgba(168, 95, 69, 0.35);
-      box-shadow: 0 1px 4px rgba(44, 40, 37, 0.08);
+      transform: translateX(-50%) rotate(-1.5deg);
+      width: 76px;
+      height: 18px;
+      background: rgba(194, 155, 72, 0.28);
+      border-left: 2px dashed rgba(194, 155, 72, 0.45);
+      border-right: 2px dashed rgba(194, 155, 72, 0.45);
       pointer-events: none;
-      z-index: 10;
     }
-
-    .washi-tape-sage {
-      background: linear-gradient(135deg, rgba(92, 110, 88, 0.28), rgba(237, 241, 236, 0.78));
-      border-left: 1px dashed rgba(92, 110, 88, 0.35);
-      border-right: 1px dashed rgba(92, 110, 88, 0.35);
-      transform: translateX(-50%) rotate(1.3deg);
+    .stamp-badge {
+      border: 1.5px dashed rgba(184, 107, 86, 0.55);
+      color: var(--terracotta);
+      transform: rotate(6deg);
+      font-family: 'Playfair Display', serif;
     }
-
-    /* 十字星芒分隔線 */
-    .ornament-divider {
+    .card {
+      background: var(--paper-card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      box-shadow: 0 2px 10px rgba(44, 40, 37, 0.03);
+      width: 100%;
+      overflow: hidden;
+    }
+    .btn-primary {
+      background-color: var(--sage);
+      color: #fff;
+      border-radius: 12px;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-primary:disabled { background-color: #B9C2BB; cursor: not-allowed; }
+    .btn-outline {
+      background-color: #fff;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+    .btn-outline:active { background-color: #F4EFE7; }
+    .input-field {
+      width: 100%;
+      min-width: 0;
+      border: 1px solid var(--line);
+      background-color: #FCFBF8;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 14px;
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    .input-field:focus { border-color: var(--sage); background-color: #fff; }
+    .tab-btn {
       display: flex;
+      flex-direction: column;
       align-items: center;
-      text-align: center;
-      color: #C4B8AA;
-      font-size: 11px;
-      letter-spacing: 0.22em;
+      justify-content: center;
+      gap: 3px;
+      padding: 8px 4px;
+      border-radius: 12px;
+      color: var(--ink-muted);
+      font-size: 12px;
+      font-weight: 500;
+      transition: all 0.15s ease;
     }
-    .ornament-divider::before,
-    .ornament-divider::after {
-      content: '';
-      flex: 1;
-      border-bottom: 1px dashed #DFD6C7;
+    .tab-btn.active {
+      background-color: var(--sage-light);
+      color: var(--sage);
+      font-weight: 700;
     }
-    .ornament-divider::before { margin-right: 10px; }
-    .ornament-divider::after { margin-left: 10px; }
-
-    /* 隱藏水平捲軸 */
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-    /* 範圍即時連動淡綠閃動 */
-    @keyframes softSyncPulse {
-      0% { background-color: rgba(92, 110, 88, 0.14); }
+    .winner-card {
+      border: 2px solid var(--gold) !important;
+      background-color: var(--gold-light) !important;
+    }
+    .cal-cell {
+      aspect-ratio: 1 / 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      font-size: 12px;
+      border: 1px solid var(--line);
+      background: #fff;
+      cursor: pointer;
+      user-select: none;
+      position: relative;
+    }
+    .cal-cell.excluded {
+      background-color: var(--terracotta-light);
+      border-color: var(--terracotta);
+      color: var(--terracotta);
+      text-decoration: line-through;
+    }
+    .cal-cell.empty {
+      background: transparent;
+      border-color: transparent;
+      cursor: default;
+    }
+    .flash-highlight {
+      animation: flashSage 0.7s ease;
+    }
+    @keyframes flashSage {
+      0% { background-color: #DCE8DF; }
       100% { background-color: transparent; }
     }
-    .sync-flash {
-      animation: softSyncPulse 0.45s ease-out;
+    /* Off-screen clean capture area for html2canvas */
+    #captureStage {
+      position: fixed;
+      left: -9999px;
+      top: 0;
+      width: 420px;
+      background-color: #FAF7F2;
+      color: #2C2825;
+      padding: 24px 20px;
+      font-family: 'Noto Sans TC', sans-serif;
+      line-height: 1.5;
+      z-index: -1;
     }
   </style>
 </head>
-<body class="min-h-screen antialiased">
-
-  <!-- 主容器：手機版優先置中 -->
-  <div class="relative max-w-md mx-auto min-h-screen pb-28 px-4 pt-3 w-full">
-
-    <!-- 極簡法式郵戳 SVG 浮水印 -->
-    <div class="pointer-events-none select-none fixed top-14 right-2 opacity-[0.06] z-0">
-      <svg width="118" height="118" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="60" cy="60" r="54" stroke="#5C6E58" stroke-width="1.5" stroke-dasharray="4 3"/>
-        <circle cx="60" cy="60" r="44" stroke="#5C6E58" stroke-width="1"/>
-        <path id="stampTop" d="M 18 60 A 42 42 0 1 1 102 60" fill="none"/>
-        <text fill="#5C6E58" font-size="8.5" font-family="Playfair Display, serif" letter-spacing="2">
-          <textPath href="#stampTop" startOffset="50%" text-anchor="middle">BON APPÉTIT</textPath>
-        </text>
-        <path id="stampBottom" d="M 102 60 A 42 42 0 1 1 18 60" fill="none"/>
-        <text fill="#5C6E58" font-size="7.2" font-family="Playfair Display, serif" letter-spacing="1.5">
-          <textPath href="#stampBottom" startOffset="50%" text-anchor="middle">CARNET DE REPAS</textPath>
-        </text>
-        <text x="60" y="58" text-anchor="middle" fill="#5C6E58" font-size="11" font-family="Playfair Display, serif" font-style="italic">✦ Paris ✦</text>
-        <text x="60" y="71" text-anchor="middle" fill="#5C6E58" font-size="7.5" font-family="Noto Serif TC, serif" letter-spacing="1.5">聚餐手帳</text>
-      </svg>
-    </div>
-
-    <!-- 分享／匿名協作模式提示條 -->
-    <div id="mode-banner" class="hidden relative z-20 mb-3 rounded-2xl bg-sage text-white px-3.5 py-2.5 flex items-center justify-between gap-2 shadow-sm">
-      <div class="text-xs font-medium flex items-center gap-1.5 min-w-0">
-        <span>✦</span>
-        <span id="mode-banner-text" class="truncate">協作模式</span>
+<body>
+  <div class="notebook-shell pb-24">
+    <!-- Header -->
+    <header class="px-5 pt-5 pb-3 border-b border-[#E6DFD3] bg-[#FAF7F2]/95 sticky top-0 z-30 backdrop-blur-sm">
+      <div class="flex items-start justify-between gap-2">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="font-serif-title text-xl font-semibold tracking-wide text-[#2C2825] truncate">Carnet de Repas</h1>
+            <span class="stamp-badge text-[10px] px-1.5 py-0.5 rounded uppercase tracking-widest shrink-0">2026</span>
+          </div>
+          <p class="text-xs text-[#787069] mt-0.5">法式手帳風・聚餐地圖與投票協作</p>
+        </div>
+        <button id="roomBtn" onclick="openRoomModal()" class="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#D9D0C1] bg-white text-xs font-medium text-[#2C2825] shadow-sm">
+          <span id="syncDot" class="w-2 h-2 rounded-full bg-[#C29B48]"></span>
+          <span id="roomLabel" class="max-w-[92px] truncate">房號：default</span>
+        </button>
       </div>
-      <button id="exit-mode-btn" type="button" class="text-[11px] bg-white/20 hover:bg-white/30 px-2.5 py-1 rounded-full transition shrink-0">
-        返回完整手帳
-      </button>
-    </div>
-
-    <!-- 頂部標題列 -->
-    <header class="relative z-10 flex items-center justify-between mb-4 pt-1 gap-2">
-      <div class="min-w-0">
-        <p class="font-display italic text-[11px] tracking-[0.22em] text-muted uppercase">Carnet de Repas</p>
-        <h1 class="font-serif text-xl font-bold text-ink tracking-wide flex items-center gap-1.5">
-          聚餐地圖手帳
-          <span class="text-terracotta text-sm">✦</span>
-        </h1>
+      <div id="modeBanner" class="hidden mt-2.5 px-3 py-1.5 rounded-lg bg-[#EBF0EC] text-[#4E6454] text-xs font-medium flex items-center justify-between">
+        <span id="modeBannerText"></span>
+        <button onclick="exitSpecialMode()" class="underline text-[11px] shrink-0 ml-2">回到完整手帳</button>
       </div>
-      <button id="open-room-modal-btn" type="button" data-hide-in-share="true" class="flex items-center gap-1.5 bg-paper border border-sand rounded-full px-3 py-1.5 text-[11px] font-medium text-ink shadow-sm hover:border-sage transition shrink-0 max-w-[144px]">
-        <span class="w-2 h-2 rounded-full bg-sage inline-block shrink-0"></span>
-        <span class="truncate">房號：<span id="room-badge-text" class="font-semibold text-sage">default</span></span>
-      </button>
     </header>
 
-    <!-- ==================== 分頁 1：聚餐地點 (Lieu) ==================== -->
-    <main id="tab-places" class="relative z-10 space-y-5">
-
-      <!-- 新增 / 編輯地點表單卡片 -->
-      <section id="place-form-card" class="french-card rounded-2xl p-4 pt-5 space-y-3 transition-all">
-        <div class="washi-tape"></div>
-        <div class="flex items-center justify-between gap-2">
-          <div>
-            <span id="place-form-eyebrow" class="font-display italic text-[10px] tracking-[0.18em] uppercase text-sage font-semibold">Lieu · Add</span>
-            <h2 id="place-form-title" class="font-serif text-base font-bold text-ink">登記新口袋名單</h2>
+    <!-- Main Content -->
+    <main class="px-4 pt-4 space-y-4">
+      <!-- TAB 1: PLACES -->
+      <section id="tab-places" class="space-y-4">
+        <div class="card washi-tape p-4 mt-2">
+          <div class="flex items-center justify-between mb-3">
+            <h2 id="placeFormTitle" class="text-sm font-bold text-[#2C2825]">新增聚餐地點</h2>
+            <button id="cancelEditBtn" onclick="resetPlaceForm()" class="hidden text-xs text-[#B86B56] underline">取消修改</button>
           </div>
-          <span id="place-form-badge" class="text-[10px] text-muted bg-cream px-2 py-0.5 rounded-full border border-sand shrink-0">自動偵測標籤</span>
+          <div class="space-y-2.5">
+            <input id="placeName" type="text" class="input-field" placeholder="店名（例如：Morni 莫尼早午餐）" />
+            <input id="placeAddress" type="text" class="input-field" placeholder="地址／區域（例如：桃園市桃園區中正路1120號）" />
+            <input id="placeLink" type="url" class="input-field" placeholder="貼上參考連結（Google Maps、IG、食記網址）" />
+            <input id="placeNote" type="text" class="input-field" placeholder="備註（例如：好停車、必點提拉米蘇）" />
+            <div>
+              <input id="placeCustomTags" type="text" class="input-field" placeholder="自訂標籤（逗號分隔，如：早午餐,包廂）" />
+              <p class="text-[11px] text-[#787069] mt-1">系統會依店名與備註自動偵測：早午餐、咖啡、火鍋、燒肉、餐酒館、義式、日式、泰式、甜點、素食、好停車等。</p>
+            </div>
+            <div class="flex items-center gap-4 text-xs pt-0.5">
+              <label class="flex items-center gap-1.5 cursor-pointer">
+                <input id="placeVisited" type="checkbox" class="accent-[#6B8271] w-4 h-4" />
+                <span>去過</span>
+              </label>
+              <label class="flex items-center gap-1.5 cursor-pointer">
+                <input id="placeRecommended" type="checkbox" class="accent-[#C29B48] w-4 h-4" />
+                <span>推薦</span>
+              </label>
+            </div>
+            <button id="savePlaceBtn" onclick="savePlace()" class="btn-primary w-full py-2.5 text-sm font-semibold">加入聚餐清單</button>
+          </div>
         </div>
 
-        <form id="place-form" class="space-y-2.5">
-          <input id="place-name" type="text" required placeholder="店名 / 地點名稱（例：Meller 墨樂咖啡廳）" class="w-full px-3 py-2 rounded-xl bg-cream/60 border border-sand text-sm text-ink focus:outline-none focus:border-sage transition" />
-          <input id="place-address" type="text" placeholder="地址或區域（例：桃園市桃園區中正路 1120 號）" class="w-full px-3 py-2 rounded-xl bg-cream/60 border border-sand text-sm text-ink focus:outline-none focus:border-sage transition" />
-          <input id="place-link" type="url" placeholder="貼上參考連結（IG / 食記 / Google Maps / 訂位網址）" class="w-full px-3 py-2 rounded-xl bg-cream/60 border border-sand text-sm text-ink focus:outline-none focus:border-sage transition" />
-          <textarea id="place-note" rows="2" placeholder="備註（輸入「咖啡、餐廳、逛街、停車、甜點、酒吧」將自動加標籤）" class="w-full px-3 py-2 rounded-xl bg-cream/60 border border-sand text-sm text-ink focus:outline-none focus:border-sage transition resize-none"></textarea>
+        <div class="flex items-center justify-between px-1">
+          <h3 class="text-sm font-bold text-[#2C2825]">已收藏地點（<span id="placesCount">0</span>）</h3>
+          <input id="placeSearch" oninput="renderPlaces()" type="text" class="text-xs border border-[#E6DFD3] bg-white rounded-full px-3 py-1 w-40 outline-none focus:border-[#6B8271]" placeholder="搜尋店名/地址/標籤" />
+        </div>
+        <div id="placesList" class="space-y-2.5"></div>
+      </section>
 
-          <!-- 標籤選擇與自訂 -->
-          <div class="space-y-1.5">
-            <span class="text-[11px] font-medium text-muted block">標籤（點選切換，亦可自訂）</span>
-            <div id="form-tags-wrap" class="flex flex-wrap gap-1.5"></div>
-            <div class="flex gap-1.5 pt-0.5 min-w-0">
-              <input id="custom-tag-input" type="text" placeholder="新增自訂標籤，例如：早午餐、居酒屋" class="flex-1 min-w-0 px-3 py-1.5 rounded-lg bg-cream/50 border border-sand text-xs text-ink focus:outline-none focus:border-sage" />
-              <button id="add-custom-tag-btn" type="button" class="px-3 py-1.5 rounded-lg bg-butter border border-sand text-xs font-medium text-ink hover:bg-[#EADFCF] transition shrink-0">
-                + 標籤
-              </button>
+      <!-- TAB 2: ZONES -->
+      <section id="tab-zones" class="hidden space-y-4">
+        <div class="card washi-tape p-4 mt-2">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-sm font-bold text-[#2C2825]">設定聚餐目標範圍（最多 10 個）</h2>
+            <button onclick="clearAllZones()" class="text-[11px] text-[#B86B56] underline shrink-0">清空</button>
+          </div>
+          <p class="text-[11px] text-[#787069] mb-2.5">內建台灣主要商圈路名對照（如輸入「桃園藝文特區」自動對應中正路、同德、南平路等），下方清單即時連動。</p>
+          <div class="flex items-center gap-2 w-full min-w-0">
+            <input id="zoneInput" oninput="renderZoneResults()" onkeydown="if(event.key==='Enter')addZone()" type="text" class="input-field flex-1 min-w-0" placeholder="輸入商圈或區域（例：桃園藝文特區）" />
+            <button onclick="addZone()" class="btn-primary px-3.5 py-2.5 text-xs font-semibold shrink-0 whitespace-nowrap">新增範圍</button>
+          </div>
+          <div id="zoneChips" class="flex flex-wrap gap-1.5 mt-3 w-full max-w-full overflow-hidden"></div>
+
+          <!-- Active Zone Alias Editor -->
+          <div id="aliasBox" class="hidden mt-3 pt-3 border-t border-dashed border-[#E6DFD3]">
+            <div class="text-[11px] text-[#787069] mb-1.5">
+              目前選取：<strong id="activeZoneName" class="text-[#2C2825]"></strong>，自動比對關鍵字：
+            </div>
+            <div id="aliasChips" class="flex flex-wrap gap-1 mb-2 max-w-full overflow-hidden"></div>
+            <div class="flex items-center gap-2 min-w-0">
+              <input id="aliasInput" onkeydown="if(event.key==='Enter')addZoneAlias()" type="text" class="input-field flex-1 min-w-0 py-1.5 text-xs" placeholder="補充此區路名或地標（例：莊敬路）" />
+              <button onclick="addZoneAlias()" class="btn-outline px-2.5 py-1.5 text-xs font-medium shrink-0 whitespace-nowrap">新增路名</button>
             </div>
           </div>
-
-          <!-- 狀態標記：去過 / 推薦 -->
-          <div class="flex items-center gap-2 pt-0.5">
-            <button id="toggle-visited-btn" type="button" class="flex-1 py-1.5 rounded-xl border text-xs font-medium transition">
-              ✓ 已去過
-            </button>
-            <button id="toggle-recommended-btn" type="button" class="flex-1 py-1.5 rounded-xl border text-xs font-medium transition">
-              ★ 推薦
-            </button>
-          </div>
-
-          <div class="flex items-center gap-2 pt-0.5">
-            <button id="place-submit-btn" type="submit" class="flex-1 py-2.5 rounded-xl bg-sage text-white text-sm font-semibold shadow-sm hover:opacity-95 active:scale-[0.99] transition">
-              加入聚餐口袋名單
-            </button>
-            <button id="cancel-edit-place-btn" type="button" class="hidden px-4 py-2.5 rounded-xl bg-paper border border-sand text-muted hover:text-ink text-sm font-medium transition shrink-0">
-              取消
-            </button>
-          </div>
-        </form>
-      </section>
-
-      <div class="ornament-divider">✦</div>
-
-      <!-- 標籤篩選與已登記地點 -->
-      <section class="space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <div class="shrink-0">
-            <span class="font-display italic text-[10px] tracking-[0.18em] uppercase text-muted">Collection</span>
-            <h2 class="font-serif text-base font-bold text-ink">已登記地點 (<span id="places-count">0</span>)</h2>
-          </div>
-          <div id="place-tag-filter" class="flex gap-1.5 overflow-x-auto no-scrollbar max-w-[60%] py-0.5"></div>
-        </div>
-        <div id="places-list" class="space-y-3"></div>
-      </section>
-    </main>
-
-    <!-- ==================== 分頁 2：聚餐範圍 (Zone) ==================== -->
-    <main id="tab-scope" class="hidden relative z-10 space-y-5">
-
-      <section class="french-card rounded-2xl p-4 pt-5 space-y-3 overflow-hidden w-full">
-        <div class="washi-tape washi-tape-sage"></div>
-        <div>
-          <span class="font-display italic text-[10px] tracking-[0.18em] uppercase text-sage font-semibold">Zone · Target</span>
-          <h2 class="font-serif text-base font-bold text-ink">設定聚餐目標範圍</h2>
-          <p class="text-[11px] text-muted mt-0.5 leading-relaxed">
-            內建台灣商圈路名智慧對照字典。輸入或點選目標範圍時，下方符合的地址清單會<span class="text-sage font-semibold">即時連動更新</span>（最多 10 個範圍）。
-          </p>
         </div>
 
-        <div class="flex items-center gap-2 w-full min-w-0">
-          <input id="scope-input" type="text" placeholder="輸入目標區域，如：桃園藝文特區、台北東區" class="flex-1 min-w-0 w-full px-3 py-2 rounded-xl bg-cream/60 border border-sand text-sm text-ink focus:outline-none focus:border-sage" />
-          <button id="add-scope-btn" type="button" class="px-3.5 py-2 rounded-xl bg-sage text-white text-xs font-semibold shrink-0 hover:opacity-95 transition">
-            加入範圍
-          </button>
-        </div>
-
-        <div class="flex items-center justify-between text-[11px] text-muted gap-2 min-w-0">
-          <span class="truncate">已建立目標範圍（點選即時切換）</span>
-          <div class="flex items-center gap-2 shrink-0">
-            <span id="scope-limit-text" class="font-semibold text-sage">0 / 10</span>
-            <button id="clear-scopes-btn" type="button" class="text-[10px] text-muted hover:text-terracotta-dark underline">清空範圍</button>
-          </div>
-        </div>
-
-        <!-- 嚴格限制於卡片內框不溢出 -->
-        <div id="scope-chips" class="flex flex-wrap gap-2 w-full min-w-0 max-w-full overflow-hidden"></div>
-
-        <!-- 智慧識別路段與自訂補充 -->
-        <div class="p-2.5 rounded-xl bg-cream/80 border border-dashed border-sand space-y-2 w-full min-w-0 overflow-hidden">
-          <span class="text-[11px] font-semibold text-ink block truncate">✦ 目前範圍自動包含路段／別名：</span>
-          <p id="scope-alias-list" class="text-[11px] text-sage leading-relaxed break-words">尚未選擇範圍</p>
-          <div id="scope-custom-alias-chips" class="flex flex-wrap gap-1.5 empty:hidden"></div>
-          <div class="flex items-center gap-1.5 pt-0.5 min-w-0">
-            <input id="scope-extra-alias-input" type="text" placeholder="補充此區路名或地標（例：經國路）" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-paper border border-sand text-[11px] text-ink focus:outline-none focus:border-sage" />
-            <button id="add-scope-alias-btn" type="button" class="px-2.5 py-1.5 rounded-lg bg-butter border border-sand text-[11px] font-medium text-ink shrink-0 hover:bg-[#EADFCF]">
-              + 補充
+        <div id="zoneResultsBox" class="space-y-2.5">
+          <div class="flex items-center justify-between gap-2 px-1">
+            <h3 class="text-sm font-bold text-[#2C2825] min-w-0 truncate">
+              範圍內地點（<span id="zoneMatchedCount">0</span>）
+            </h3>
+            <button onclick="importZoneToVoteB()" class="shrink-0 text-xs font-semibold px-3 py-1.5 rounded-full bg-[#EBF0EC] text-[#4E6454] border border-[#CFE0D4]">
+              代入投票 B 區 ↗
             </button>
           </div>
+          <div id="zoneTagFilterBar" class="flex flex-wrap gap-1.5"></div>
+          <div id="zoneMatchedList" class="space-y-2.5"></div>
         </div>
       </section>
 
-      <div class="ornament-divider">✦</div>
-
-      <!-- 範圍篩選結果（即時連動 + 皆附地圖連結） -->
-      <section id="scope-results-section" class="space-y-3 rounded-2xl transition-colors">
-        <div class="flex items-center justify-between gap-2">
-          <div class="min-w-0">
-            <span class="font-display italic text-[10px] tracking-[0.18em] uppercase text-muted">Filtered Results</span>
-            <h2 class="font-serif text-base font-bold text-ink flex items-center gap-1.5 flex-wrap">
-              <span>範圍內地點 (<span id="scope-results-count">0</span>)</span>
-              <span id="scope-active-badge" class="text-[10px] font-sans font-medium bg-sage-light text-sage px-2 py-0.5 rounded-full truncate max-w-[140px]">全部地點</span>
-            </h2>
+      <!-- TAB 3: VOTING -->
+      <section id="tab-voting" class="hidden space-y-4">
+        <!-- PART A: DATE VOTING -->
+        <div id="voteASection" class="card washi-tape p-4 mt-2 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold text-[#2C2825]">A 區｜聚餐日期決定</h2>
+              <p class="text-[11px] text-[#787069]">兩階段：先排除不可前往日期，再正式投票</p>
+            </div>
+            <span id="voteAStatusBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-[#EBF0EC] text-[#4E6454] font-semibold shrink-0">進行中</span>
           </div>
-          <button id="import-scope-to-poll-btn" type="button" class="px-3 py-1.5 rounded-xl bg-terracotta-light border border-terracotta/50 text-terracotta-dark text-xs font-semibold flex items-center gap-1 hover:bg-terracotta hover:text-white transition shrink-0">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            導入投票 B
-          </button>
-        </div>
 
-        <div id="scope-tag-filter" class="flex gap-1.5 overflow-x-auto no-scrollbar py-0.5"></div>
-        <div id="scope-results-list" class="space-y-2.5"></div>
-      </section>
-    </main>
-
-    <!-- ==================== 分頁 3：投票 (Vote) ==================== -->
-    <main id="tab-vote" class="hidden relative z-10 space-y-5">
-
-      <!-- 頂部快捷列：截圖下載與一鍵清除 -->
-      <div class="flex items-center justify-between gap-2" data-hide-in-share="true">
-        <button id="open-capture-modal-btn" type="button" class="flex-1 py-2.5 px-3 rounded-xl bg-sage text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-sm hover:opacity-95 transition">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-          截圖下載留存
-        </button>
-        <button id="clear-all-votes-btn" type="button" class="py-2.5 px-3 rounded-xl bg-paper border border-sand text-muted hover:text-terracotta-dark text-xs font-medium transition">
-          一鍵清除全部
-        </button>
-      </div>
-
-      <!-- ========== A. 聚餐日期投票 ========== -->
-      <section id="section-vote-a" class="french-card rounded-2xl p-4 pt-5 space-y-3">
-        <div class="washi-tape"></div>
-        <div class="flex items-start justify-between gap-2">
-          <div class="min-w-0">
-            <span class="inline-block font-display italic text-[10px] tracking-wider uppercase bg-butter text-ink px-2 py-0.5 rounded-full font-semibold mb-1">Vote · Part A</span>
-            <h2 class="font-serif text-base font-bold text-ink">聚餐日期投票</h2>
-          </div>
-          <div class="flex items-center gap-1 shrink-0 flex-wrap justify-end" data-hide-in-share="true">
-            <button id="copy-link-a" type="button" class="text-[10px] bg-sage-light text-sage px-2 py-1 rounded-lg font-semibold hover:bg-sage hover:text-white transition">
-              複製 A 區連結
-            </button>
-            <button id="clear-vote-a" type="button" class="text-[10px] text-muted hover:text-terracotta-dark px-2 py-1 rounded-lg border border-sand">
-              清除
-            </button>
-          </div>
-        </div>
-
-        <!-- A 區兩階段切換（分享模式下隱藏） -->
-        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-cream border border-sand" data-hide-in-share="true">
-          <button id="a-stage-calendar-btn" type="button" class="py-1.5 rounded-lg text-[11px] font-semibold transition bg-sage text-white shadow-sm">
-            共同決定（日曆排除）
-          </button>
-          <button id="a-stage-vote-btn" type="button" class="py-1.5 rounded-lg text-[11px] font-semibold transition text-muted hover:text-ink">
-            正式日期投票
-          </button>
-        </div>
-
-        <!-- 階段一：7 欄星期日～星期六日曆排除 -->
-        <div id="a-calendar-panel" class="space-y-3">
-          <div class="p-3 rounded-xl bg-cream/80 border border-dashed border-sand space-y-2.5" data-hide-in-share="true">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-semibold text-ink">設定聚餐期間範圍</span>
-              <button id="copy-cal-link-a" type="button" class="text-[10px] bg-butter border border-sand text-ink hover:bg-[#EADFCF] px-2 py-0.5 rounded-md font-semibold shrink-0 transition">
-                複製日曆排除連結
-              </button>
+          <!-- Date range config (hidden in calendar_a / vote_a guest modes) -->
+          <div id="voteAConfig" class="space-y-2.5 pt-1 border-t border-dashed border-[#E6DFD3]">
+            <div class="grid grid-cols-2 gap-2">
+              <div class="min-w-0">
+                <label class="text-[11px] text-[#787069] block mb-1">開始日期</label>
+                <input id="calStart" type="date" onchange="updateCalRange()" class="input-field py-1.5 text-xs" />
+              </div>
+              <div class="min-w-0">
+                <label class="text-[11px] text-[#787069] block mb-1">結束日期</label>
+                <input id="calEnd" type="date" onchange="updateCalRange()" class="input-field py-1.5 text-xs" />
+              </div>
             </div>
             <div class="grid grid-cols-2 gap-2">
               <div class="min-w-0">
-                <label class="block text-[10px] text-muted mb-0.5">開始日期</label>
-                <input id="cal-start-date" type="date" class="w-full bg-paper border border-sand rounded-lg px-2 py-1.5 text-xs text-ink focus:outline-none focus:border-sage" />
+                <label class="text-[11px] text-[#787069] block mb-1">投票模式</label>
+                <select id="voteAMode" onchange="updateVoteASettings()" class="input-field py-1.5 text-xs">
+                  <option value="multi">可複選</option>
+                  <option value="single">單選</option>
+                </select>
               </div>
               <div class="min-w-0">
-                <label class="block text-[10px] text-muted mb-0.5">結束日期</label>
-                <input id="cal-end-date" type="date" class="w-full bg-paper border border-sand rounded-lg px-2 py-1.5 text-xs text-ink focus:outline-none focus:border-sage" />
+                <label class="text-[11px] text-[#787069] block mb-1">截止時間</label>
+                <input id="voteADeadline" type="datetime-local" onchange="updateVoteASettings()" class="input-field py-1.5 text-xs" />
               </div>
             </div>
-            <button id="generate-cal-btn" type="button" class="w-full py-1.5 rounded-lg bg-butter hover:bg-[#EADFCF] border border-sand text-[#6D563B] text-xs font-semibold transition">
-              產生期間日曆
-            </button>
           </div>
 
-          <div class="flex items-center justify-between text-[11px] text-muted px-0.5">
-            <span>點選劃掉「不可前往」日期（再點恢復）</span>
-            <span id="cal-remaining-count" class="font-semibold text-sage shrink-0">剩餘 0 天</span>
+          <!-- Stage 1: 7-column Calendar (Sun - Sat) -->
+          <div id="voteACalendarBlock" class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-[#2C2825]">階段 1：點選劃掉「不可前往」日期</span>
+              <span class="text-[11px] text-[#787069]">已排除 <span id="excludedCount">0</span> 天</span>
+            </div>
+            <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-[#787069] pb-1">
+              <div class="text-[#B86B56]">日</div>
+              <div>一</div>
+              <div>二</div>
+              <div>三</div>
+              <div>四</div>
+              <div>五</div>
+              <div class="text-[#6B8271]">六</div>
+            </div>
+            <div id="calGrid" class="grid grid-cols-7 gap-1"></div>
+            <div id="voteACalActions" class="flex flex-wrap gap-2 pt-1">
+              <button onclick="importAvailableDatesToVoteA()" class="btn-primary flex-1 py-2 text-xs font-semibold">匯入剩餘日期至投票</button>
+              <button onclick="copyShareLink('calendar_a')" class="btn-outline px-3 py-2 text-xs font-semibold">複製日曆排除連結</button>
+            </div>
           </div>
 
-          <!-- 星期日～星期六 7 欄標題 -->
-          <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-muted pt-0.5">
-            <div class="text-terracotta-dark">日</div>
-            <div>一</div>
-            <div>二</div>
-            <div>三</div>
-            <div>四</div>
-            <div>五</div>
-            <div class="text-sage">六</div>
+          <!-- Stage 2: Date Voting Ballot -->
+          <div id="voteABallotBlock" class="space-y-2.5 pt-2 border-t border-dashed border-[#E6DFD3]">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-[#2C2825]">階段 2：正式投票（聚餐日期）</span>
+              <span id="voteADeadlineLabel" class="text-[10px] text-[#787069]"></span>
+            </div>
+            <div id="voteAOptions" class="space-y-2"></div>
+            <div id="voteAControls" class="space-y-2 pt-1">
+              <div class="flex gap-2">
+                <button onclick="copyShareLink('vote_a')" class="btn-outline flex-1 py-2 text-xs font-semibold">複製 A 區連結</button>
+                <button id="closeVoteABtn" onclick="toggleCloseVote('A')" class="btn-outline px-3 py-2 text-xs font-semibold text-[#B86B56]">結束投票</button>
+              </div>
+              <div class="flex gap-2">
+                <button onclick="exportScreenshot('A')" class="btn-outline flex-1 py-1.5 text-[11px]">截圖 A 區</button>
+                <button onclick="clearVote('A')" class="btn-outline px-3 py-1.5 text-[11px] text-[#787069]">清空 A 區</button>
+              </div>
+            </div>
           </div>
-
-          <div id="cal-grid" class="grid grid-cols-7 gap-1"></div>
-
-          <button id="import-cal-to-vote-btn" type="button" data-hide-in-share="true" class="w-full py-2.5 rounded-xl bg-sage text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-sm hover:opacity-95 active:scale-[0.99] transition">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            將剩餘可用日期匯入投票
-          </button>
         </div>
 
-        <!-- 階段二：正式日期投票 -->
-        <div id="a-vote-panel" class="hidden space-y-3">
-          <div class="p-2.5 rounded-xl bg-cream/80 border border-dashed border-sand text-[11px] space-y-2" data-hide-in-share="true">
-            <div class="flex items-center justify-between gap-2">
-              <label class="text-muted font-medium">票數規則</label>
-              <select id="mode-a" class="bg-paper border border-sand rounded-lg px-2 py-1 text-ink focus:outline-none">
-                <option value="single">單選（一人一票）</option>
-                <option value="multi">多選（一人多票）</option>
-              </select>
+        <!-- PART B: PLACE VOTING -->
+        <div id="voteBSection" class="card washi-tape p-4 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold text-[#2C2825]">B 區｜聚餐地點投票</h2>
+              <p class="text-[11px] text-[#787069]">每個選項皆可直接開啟地圖查看位置</p>
             </div>
-            <div class="flex items-center justify-between gap-2">
-              <label class="text-muted font-medium">截止時間</label>
-              <input id="deadline-a" type="datetime-local" class="bg-paper border border-sand rounded-lg px-2 py-1 text-ink focus:outline-none" />
+            <span id="voteBStatusBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-[#EBF0EC] text-[#4E6454] font-semibold shrink-0">進行中</span>
+          </div>
+
+          <div id="voteBConfig" class="space-y-2.5 pt-1 border-t border-dashed border-[#E6DFD3]">
+            <button onclick="importZoneToVoteB()" class="w-full py-2 rounded-xl bg-[#EBF0EC] text-[#4E6454] border border-[#CFE0D4] text-xs font-semibold">
+              從「聚餐範圍」代入地點選項
+            </button>
+            <div class="grid grid-cols-2 gap-2">
+              <div class="min-w-0">
+                <label class="text-[11px] text-[#787069] block mb-1">投票模式</label>
+                <select id="voteBMode" onchange="updateVoteBSettings()" class="input-field py-1.5 text-xs">
+                  <option value="single">單選</option>
+                  <option value="multi">可複選</option>
+                </select>
+              </div>
+              <div class="min-w-0">
+                <label class="text-[11px] text-[#787069] block mb-1">截止時間</label>
+                <input id="voteBDeadline" type="datetime-local" onchange="updateVoteBSettings()" class="input-field py-1.5 text-xs" />
+              </div>
             </div>
-            <label class="flex items-center justify-between cursor-pointer">
-              <span class="text-muted font-medium">允許新增選項</span>
-              <input id="allow-add-a" type="checkbox" class="accent-sage w-4 h-4" />
+            <label class="flex items-center gap-1.5 text-xs cursor-pointer">
+              <input id="voteBAllowAdd" type="checkbox" onchange="updateVoteBSettings()" class="accent-[#6B8271] w-4 h-4" />
+              <span>允許旅伴新增地點選項</span>
             </label>
-            <div class="flex items-center justify-between pt-1 border-t border-dashed border-sand">
-              <span class="text-muted font-medium">投票狀態</span>
-              <button id="toggle-close-a" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition"></button>
+          </div>
+
+          <!-- Manual add option -->
+          <div id="voteBAddBox" class="space-y-1.5 bg-[#FCFBF8] p-2.5 rounded-xl border border-[#E6DFD3]">
+            <input id="voteBNewName" type="text" class="input-field py-1.5 text-xs" placeholder="新增地點名稱" />
+            <div class="flex gap-1.5">
+              <input id="voteBNewAddr" type="text" class="input-field py-1.5 text-xs flex-1 min-w-0" placeholder="地址（選填，供地圖連結）" />
+              <button onclick="addVoteBOption()" class="btn-primary px-3 py-1.5 text-xs font-semibold shrink-0">新增</button>
             </div>
           </div>
 
-          <div id="closed-banner-a" class="hidden rounded-xl bg-gold-light border border-gold/50 px-3 py-2 text-xs text-ink font-semibold flex items-center gap-1.5">
-            <span>✦</span>
-            <span>投票已結束並鎖定，已重點標註最高票日期（僅供檢視結果）</span>
-          </div>
+          <div id="voteBDeadlineLabel" class="text-[10px] text-[#787069]"></div>
+          <div id="voteBOptions" class="space-y-2"></div>
 
-          <div id="status-a" class="text-[11px] text-muted font-medium"></div>
-          <div id="options-a" class="space-y-2"></div>
-
-          <div id="add-option-wrap-a" class="flex gap-1.5 pt-1 min-w-0">
-            <input id="new-option-a" type="text" placeholder="新增日期選項，例如：1/10 (日) 晚餐" class="flex-1 min-w-0 px-3 py-1.5 rounded-xl bg-cream/60 border border-sand text-xs text-ink focus:outline-none focus:border-sage" />
-            <button id="add-option-btn-a" type="button" class="px-3 py-1.5 rounded-xl bg-sage text-white text-xs font-semibold shrink-0">新增</button>
-          </div>
-        </div>
-      </section>
-
-      <div class="ornament-divider" data-hide-in-share="true">✦</div>
-
-      <!-- ========== B. 聚餐地點投票 ========== -->
-      <section id="section-vote-b" class="french-card rounded-2xl p-4 pt-5 space-y-3">
-        <div class="washi-tape washi-tape-sage"></div>
-        <div class="flex items-start justify-between gap-2">
-          <div class="min-w-0">
-            <span class="inline-block font-display italic text-[10px] tracking-wider uppercase bg-terracotta-light text-terracotta-dark px-2 py-0.5 rounded-full font-semibold mb-1">Vote · Part B</span>
-            <h2 class="font-serif text-base font-bold text-ink">聚餐地點投票</h2>
-          </div>
-          <div class="flex items-center gap-1 shrink-0 flex-wrap justify-end" data-hide-in-share="true">
-            <button id="copy-link-b" type="button" class="text-[10px] bg-terracotta-light text-terracotta-dark px-2 py-1 rounded-lg font-semibold hover:bg-terracotta hover:text-white transition">
-              複製 B 區連結
-            </button>
-            <button id="clear-vote-b" type="button" class="text-[10px] text-muted hover:text-terracotta-dark px-2 py-1 rounded-lg border border-sand">
-              清除
-            </button>
-          </div>
-        </div>
-
-        <!-- 清除後仍可隨時重新代入目前聚餐範圍 -->
-        <button id="reimport-from-scope-btn" type="button" data-hide-in-share="true" class="w-full py-2 rounded-xl bg-butter/80 hover:bg-butter border border-dashed border-terracotta/60 text-ink text-xs font-semibold flex items-center justify-center gap-1.5 transition">
-          <svg class="w-3.5 h-3.5 text-terracotta-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          <span>從聚餐範圍代入（<span id="reimport-scope-label">桃園藝文特區</span>）</span>
-        </button>
-
-        <div class="p-2.5 rounded-xl bg-cream/80 border border-dashed border-sand text-[11px] space-y-2" data-hide-in-share="true">
-          <div class="flex items-center justify-between gap-2">
-            <label class="text-muted font-medium">票數規則</label>
-            <select id="mode-b" class="bg-paper border border-sand rounded-lg px-2 py-1 text-ink focus:outline-none">
-              <option value="single">單選（一人一票）</option>
-              <option value="multi">多選（一人多票）</option>
-            </select>
-          </div>
-          <div class="flex items-center justify-between gap-2">
-            <label class="text-muted font-medium">截止時間</label>
-            <input id="deadline-b" type="datetime-local" class="bg-paper border border-sand rounded-lg px-2 py-1 text-ink focus:outline-none" />
-          </div>
-          <label class="flex items-center justify-between cursor-pointer">
-            <span class="text-muted font-medium">允許新增選項</span>
-            <input id="allow-add-b" type="checkbox" class="accent-terracotta-dark w-4 h-4" />
-          </label>
-          <div class="flex items-center justify-between pt-1 border-t border-dashed border-sand">
-            <span class="text-muted font-medium">投票狀態</span>
-            <button id="toggle-close-b" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition"></button>
-          </div>
-        </div>
-
-        <div id="closed-banner-b" class="hidden rounded-xl bg-gold-light border border-gold/50 px-3 py-2 text-xs text-ink font-semibold flex items-center gap-1.5">
-          <span>✦</span>
-          <span>投票已結束並鎖定，已重點標註最高票地點（僅供檢視結果）</span>
-        </div>
-
-        <div id="status-b" class="text-[11px] text-muted font-medium"></div>
-        <div id="options-b" class="space-y-2"></div>
-
-        <!-- 手動新增地點選項（可選填地址與參考連結） -->
-        <div id="add-option-wrap-b" class="space-y-1.5 pt-1 border-t border-dashed border-sand">
-          <div class="flex gap-1.5 min-w-0">
-            <input id="new-option-b" type="text" placeholder="新增地點名稱（例：小日子咖啡）" class="flex-1 min-w-0 px-3 py-1.5 rounded-xl bg-cream/60 border border-sand text-xs text-ink focus:outline-none focus:border-terracotta" />
-            <button id="add-option-btn-b" type="button" class="px-3 py-1.5 rounded-xl bg-terracotta-dark text-white text-xs font-semibold shrink-0">新增</button>
-          </div>
-          <div class="grid grid-cols-2 gap-1.5">
-            <input id="new-option-b-address" type="text" placeholder="地址（選填，供地圖搜尋）" class="w-full min-w-0 px-2.5 py-1 rounded-lg bg-cream/40 border border-sand text-[11px] text-ink focus:outline-none focus:border-terracotta" />
-            <input id="new-option-b-link" type="url" placeholder="參考連結（選填）" class="w-full min-w-0 px-2.5 py-1 rounded-lg bg-cream/40 border border-sand text-[11px] text-ink focus:outline-none focus:border-terracotta" />
+          <div id="voteBControls" class="space-y-2 pt-1">
+            <div class="flex gap-2">
+              <button onclick="copyShareLink('vote_b')" class="btn-outline flex-1 py-2 text-xs font-semibold">複製 B 區連結</button>
+              <button id="closeVoteBBtn" onclick="toggleCloseVote('B')" class="btn-outline px-3 py-2 text-xs font-semibold text-[#B86B56]">結束投票</button>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="exportScreenshot('B')" class="btn-outline flex-1 py-1.5 text-[11px]">截圖 B 區</button>
+              <button onclick="exportScreenshot('AB')" class="btn-primary flex-1 py-1.5 text-[11px] font-semibold">截圖 A+B 海報</button>
+              <button onclick="clearVote('B')" class="btn-outline px-2.5 py-1.5 text-[11px] text-[#787069]">清空</button>
+            </div>
           </div>
         </div>
       </section>
     </main>
+
+    <!-- Bottom Tab Navigation -->
+    <nav id="bottomNav" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-[#FAF7F2]/95 backdrop-blur-md border-t border-[#E6DFD3] px-3 py-1.5 grid grid-cols-3 gap-1 z-30">
+      <button onclick="switchTab('places')" data-tab="places" class="tab-btn active">
+        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 110-5 2.5 2.5 0 010 5z"/></svg>
+        <span>聚餐地點</span>
+      </button>
+      <button onclick="switchTab('zones')" data-tab="zones" class="tab-btn">
+        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zM9.5 14A4.5 4.5 0 1114 9.5 4.494 4.494 0 019.5 14z"/></svg>
+        <span>聚餐範圍</span>
+      </button>
+      <button onclick="switchTab('voting')" data-tab="voting" class="tab-btn">
+        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-9 14l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+        <span>投票</span>
+      </button>
+    </nav>
   </div>
 
-  <!-- ==================== 底部固定導覽列 (純色簡約 SVG 圖標) ==================== -->
-  <nav id="bottom-nav" class="fixed bottom-0 inset-x-0 z-30 bg-paper/95 backdrop-blur-md border-t border-sand shadow-[0_-4px_20px_rgba(44,40,37,0.06)]">
-    <div class="max-w-md mx-auto grid grid-cols-3 h-16">
-      <button type="button" data-tab="places" class="nav-btn flex flex-col items-center justify-center gap-1 transition">
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-        <span class="text-[11px] font-medium">聚餐地點</span>
-      </button>
-      <button type="button" data-tab="scope" class="nav-btn flex flex-col items-center justify-center gap-1 transition">
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="3" x2="12" y2="7"/><line x1="12" y1="17" x2="12" y2="21"/><line x1="3" y1="12" x2="7" y2="12"/><line x1="17" y1="12" x2="21" y2="12"/><circle cx="12" cy="12" r="2.5"/></svg>
-        <span class="text-[11px] font-medium">聚餐範圍</span>
-      </button>
-      <button type="button" data-tab="vote" class="nav-btn flex flex-col items-center justify-center gap-1 transition">
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-        <span class="text-[11px] font-medium">投票</span>
-      </button>
-    </div>
-  </nav>
-
-  <!-- ==================== 截圖選擇彈窗 ==================== -->
-  <div id="capture-modal" class="hidden fixed inset-0 z-50 bg-ink/40 backdrop-blur-[2px] flex items-center justify-center p-4">
-    <div class="w-full max-w-xs bg-paper border border-sand rounded-2xl p-5 space-y-3 shadow-xl">
-      <div class="text-center">
-        <p class="font-display italic text-[10px] tracking-[0.2em] text-muted uppercase">Export PNG</p>
-        <h3 class="font-serif text-base font-bold text-ink mt-0.5">選擇截圖下載範圍</h3>
-      </div>
-      <div class="space-y-2">
-        <button type="button" data-capture="a" class="capture-choice-btn w-full py-2.5 px-3 rounded-xl bg-butter border border-sand text-ink text-xs font-semibold hover:bg-[#EADFCF] transition">
-          只截 A 部分（聚餐日期）
-        </button>
-        <button type="button" data-capture="b" class="capture-choice-btn w-full py-2.5 px-3 rounded-xl bg-terracotta-light border border-terracotta/50 text-terracotta-dark text-xs font-semibold hover:bg-terracotta hover:text-white transition">
-          只截 B 部分（聚餐地點）
-        </button>
-        <button type="button" data-capture="ab" class="capture-choice-btn w-full py-2.5 px-3 rounded-xl bg-sage text-white text-xs font-semibold shadow-sm hover:opacity-95 transition">
-          A + B 合併海報（標題顯示日期結果）
-        </button>
-      </div>
-      <button id="close-capture-modal-btn" type="button" class="w-full py-1.5 text-xs text-muted hover:text-ink">取消</button>
-    </div>
-  </div>
-
-  <!-- ==================== 房號同步與備份彈窗 ==================== -->
-  <div id="room-modal" class="hidden fixed inset-0 z-50 bg-ink/40 backdrop-blur-[2px] flex items-center justify-center p-4">
-    <div class="w-full max-w-xs bg-paper border border-sand rounded-2xl p-5 space-y-3.5 shadow-xl">
-      <div>
-        <p class="font-display italic text-[10px] tracking-[0.2em] text-muted uppercase">Synchronisation</p>
-        <h3 class="font-serif text-base font-bold text-ink mt-0.5">房號共用與資料備份</h3>
-        <p class="text-[11px] text-muted mt-1 leading-relaxed">同一房號保存在本機空間；使用「複製連結」時會自動將最新選項打包進網址，方便旅伴跨裝置檢視與投票。</p>
-      </div>
-      <input id="room-input" type="text" placeholder="例如：taoyuan-cafe" class="w-full px-3 py-2 rounded-xl bg-cream/60 border border-sand text-sm text-ink focus:outline-none focus:border-sage" />
+  <!-- Room Modal -->
+  <div id="roomModal" class="hidden fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
+    <div class="bg-[#FAF7F2] border border-[#E6DFD3] rounded-2xl w-full max-w-sm p-5 space-y-3 shadow-xl">
+      <h3 class="text-base font-bold text-[#2C2825]">房號與多人即時同步</h3>
+      <p class="text-xs text-[#787069]">已自動連線你的 Firebase Realtime Database。輸入相同房號並把網址傳給旅伴，就能即時共編與同步票數。</p>
+      <input id="roomInput" type="text" class="input-field" placeholder="例如：taoyuan-eat" />
       <div class="flex gap-2">
-        <button id="copy-room-link-btn" type="button" class="flex-1 py-2 rounded-xl bg-sage-light text-sage text-xs font-semibold hover:bg-sage hover:text-white transition">
-          複製連結
-        </button>
-        <button id="switch-room-btn" type="button" class="flex-1 py-2 rounded-xl bg-sage text-white text-xs font-semibold hover:opacity-95 transition">
-          切換房號
-        </button>
+        <button onclick="applyRoom()" class="btn-primary flex-1 py-2 text-xs font-semibold">套用並同步</button>
+        <button onclick="copyRoomLink()" class="btn-outline px-3 py-2 text-xs font-semibold">複製共編網址</button>
       </div>
-      <div class="border-t border-dashed border-sand pt-3 flex gap-2">
-        <button id="export-json-btn" type="button" class="flex-1 py-1.5 rounded-xl bg-butter border border-sand text-[11px] font-medium text-ink hover:bg-[#EADFCF] transition">
-          匯出備份 JSON
-        </button>
-        <label class="flex-1 py-1.5 rounded-xl bg-paper border border-sand text-[11px] font-medium text-ink text-center cursor-pointer hover:border-sage transition">
-          匯入備份
-          <input id="import-json-input" type="file" accept="application/json" class="hidden" />
-        </label>
-      </div>
-      <button id="close-room-modal-btn" type="button" class="w-full py-1 text-xs text-muted hover:text-ink">關閉</button>
+      <div id="syncStatusText" class="text-[11px] text-[#4E6454] bg-[#EBF0EC] px-3 py-2 rounded-lg">狀態：初始化中…</div>
+      <button onclick="closeRoomModal()" class="w-full py-1.5 text-xs text-[#787069] underline">關閉</button>
     </div>
   </div>
 
-  <!-- ==================== 截圖專用離屏清晰容器（固定寬度、無 transform、明確色碼） ==================== -->
-  <div id="clean-capture-stage" style="position:fixed; left:-12000px; top:0; width:420px; background:#FAF7F2; padding:20px; font-family:'Noto Sans TC', system-ui, sans-serif; color:#2C2825; line-height:1.5; z-index:-1;"></div>
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 bg-[#2C2825] text-white text-xs px-4 py-2 rounded-full shadow-lg z-50 whitespace-nowrap"></div>
 
-  <!-- ==================== 輕量提示 Toast ==================== -->
-  <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 bg-ink text-white px-4 py-2 rounded-full text-xs font-medium shadow-lg z-[60] whitespace-nowrap"></div>
+  <!-- Off-screen screenshot container -->
+  <div id="captureStage"></div>
+
+  <!-- Firebase SDK (compat for easy single-file hosting) -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 
   <script>
-    // ==================== 基本參數與 URL 解析 ====================
-    const params = new URLSearchParams(window.location.search);
-    const currentRoom = (params.get('room') || 'default').trim();
-    const shareMode = params.get('mode'); // 'calendar_a' | 'vote_a' | 'vote_b' | null
-    const STORAGE_KEY = `carnet_de_repas_v2_${currentRoom}`;
+    // =====================================================
+    // Firebase Realtime Database Configuration (已直接寫入)
+    // =====================================================
+    const FIREBASE_DATABASE_URL = "https://get-together-9c99d-default-rtdb.firebaseio.com";
+    let db = null;
+    let dbRef = null;
+    let isFirebaseReady = false;
+    let ignoreNextRemote = false;
 
-    const PRESET_TAGS = ['咖啡廳', '餐廳', '逛街', '停車', '甜點', '酒吧'];
-    const KEYWORD_TAG_MAP = [
-      { keywords: ['咖啡', 'cafe', 'coffee', '拿鐵', '手沖'], tag: '咖啡廳' },
-      { keywords: ['餐廳', '火鍋', '鍋物', '義大利麵', '早午餐', '牛排', '吃飯', '拉麵', '燒肉'], tag: '餐廳' },
-      { keywords: ['逛街', '百貨', '書店', '散步', '市集'], tag: '逛街' },
-      { keywords: ['停車', '車位', '停車場'], tag: '停車' },
-      { keywords: ['甜點', '蛋糕', '巴斯克', '麵包', '泡芙'], tag: '甜點' },
-      { keywords: ['酒吧', '居酒屋', '串燒', '小酌', '啤酒', '微醺'], tag: '酒吧' }
+    const AREA_ALIASES = {
+      "桃園藝文特區": ["藝文", "中正路", "同德", "南平路", "新埔", "大興西路", "藝文一街", "藝文二街", "寶慶路", "庄敬路", "莊敬路"],
+      "台北東區": ["忠孝敦化", "忠孝復興", "敦化南路", "忠孝東路四段", "延吉街", "光復南路", "大安路", "復興南路"],
+      "信義區": ["信義", "市府", "松壽", "松仁", "松智", "忠孝東路五段", "永吉路", "吳興街", "莊敬路", "101"],
+      "中山赤峰街": ["中山", "赤峰", "南京西路", "雙連", "林森北", "民生西路", "長安西路"],
+      "板橋新板特區": ["新板", "板橋", "縣民大道", "文化路", "中山路一段", "漢生東路", "新站路", "民權路"],
+      "西門町": ["西門", "峨眉街", "漢中街", "成都路", "武昌街", "中華路", "西寧南路"],
+      "新竹巨城": ["巨城", "中央路", "民權路", "民族路", "三民路", "東大路", "錦華街"],
+      "竹北": ["竹北", "光明", "文興", "勝利", "莊敬南", "莊敬北", "自強南", "高鐵"],
+      "台中勤美": ["勤美", "草悟道", "公益路", "美村路", "向上", "中興街", "英才路", "館前路"],
+      "台中逢甲": ["逢甲", "福星路", "文華路", "西屯路", "河南路", "逢甲路"],
+      "台南中西區": ["中西區", "國華街", "正興街", "海安路", "神農街", "民族路", "民生路", "友愛街", "府前路"],
+      "高雄巨蛋": ["巨蛋", "博愛二路", "裕誠路", "富民路", "明誠二路", "左營"]
+    };
+
+    const AUTO_TAG_RULES = [
+      { tag: "早午餐", words: ["早午餐", "brunch", "班尼迪克", "蛋餅", "吐司", "晨", "morni"] },
+      { tag: "咖啡", words: ["咖啡", "cafe", "coffee", "拿鐵", "手沖", "肉桂捲"] },
+      { tag: "火鍋", words: ["火鍋", "鍋物", "涮涮鍋", "麻辣", "石頭鍋", "酸菜白肉"] },
+      { tag: "燒肉", words: ["燒肉", "烤肉", "bbq", "燒烤", "串燒", "居酒屋"] },
+      { tag: "餐酒館", words: ["餐酒", "bistro", "bar", "調酒", "微醺", "酒館"] },
+      { tag: "義式", words: ["義式", "義大利麵", "pizza", "披薩", "燉飯", "提拉米蘇"] },
+      { tag: "日式", words: ["日式", "拉麵", "壽司", "定食", "生魚片", "丼", "烏龍"] },
+      { tag: "泰式", words: ["泰式", "泰", "打拋", "冬蔭", "月亮蝦餅"] },
+      { tag: "甜點", words: ["甜點", "蛋糕", "千層", "布丁", "舒芙蕾", "抹茶", "司康"] },
+      { tag: "素食", words: ["素食", "蔬食", "vegan", "全素", "蛋奶素"] },
+      { tag: "好停車", words: ["停車", "停車場", "車位"] }
     ];
 
-    // 台灣主要商圈／生活圈與路名智慧比對字典
-    const BUILTIN_ZONE_ALIASES = [
-      {
-        triggers: ['桃園藝文特區', '桃園藝文地區', '藝文特區', '藝文地區', '桃園中正藝文'],
-        aliases: ['桃園藝文', '藝文特區', '藝文地區', '桃園區', '中正路', '同德', '南平路', '新埔', '莊敬路', '大興西路', '展演中心', '總館']
-      },
-      {
-        triggers: ['台北東區', '東區', '忠孝復興', '忠孝敦化', '國父紀念館'],
-        aliases: ['大安區', '忠孝東路', '敦化南路', '復興南路', '延吉街', '大安路', '光復南路', '市民大道', '仁愛路', '安和路', '東區']
-      },
-      {
-        triggers: ['信義區', '信義計畫區', '市政府', '101'],
-        aliases: ['信義區', '松壽路', '松高路', '松智路', '永吉路', '忠孝東路五段', '莊敬路', '市府', '信義']
-      },
-      {
-        triggers: ['中山區', '中山站', '赤峰街', '南西', '中山赤峰'],
-        aliases: ['中山區', '赤峰街', '南京西路', '中山北路', '雙連', '林森北路', '長安西路', '南西']
-      },
-      {
-        triggers: ['板橋', '新板特區', '板橋新板', '板橋車站', '府中'],
-        aliases: ['板橋區', '縣民大道', '漢生東路', '漢生西路', '文化路', '中山路一段', '府中', '新板']
-      },
-      {
-        triggers: ['西門町', '西門'],
-        aliases: ['萬華區', '漢中街', '成都路', '武昌街', '峨眉街', '西寧南路', '中華路', '西門']
-      },
-      {
-        triggers: ['新竹巨城', '巨城', '竹北'],
-        aliases: ['新竹市', '中央路', '民權路', '三民路', '竹北市', '光明一路', '文興路', '嘉豐', '巨城']
-      },
-      {
-        triggers: ['台中勤美', '勤美', '草悟道', '逢甲'],
-        aliases: ['西區', '公益路', '中興街', '美村路', '向上北路', '草悟道', '西屯區', '逢甲', '福星路']
-      },
-      {
-        triggers: ['台南中西區', '中西區', '國華街', '神農街'],
-        aliases: ['中西區', '國華街', '神農街', '正興街', '海安路', '友愛街', '中正路', '民生路']
-      },
-      {
-        triggers: ['高雄巨蛋', '漢神巨蛋', '駁二', '鹽埕'],
-        aliases: ['左營區', '博愛二路', '裕誠路', '富民路', '明誠', '鹽埕區', '大勇路', '駁二']
-      }
-    ];
-
-    const uid = () => Math.random().toString(36).slice(2, 9);
-    const escapeHtml = (str) => String(str || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-
-    function normalizeUrl(rawUrl) {
-      const trimmed = (rawUrl || '').trim();
-      if (!trimmed) return '';
-      if (/^https?:\/\//i.test(trimmed)) return trimmed;
-      return `https://${trimmed}`;
-    }
-
-    function buildMapUrl(name, address) {
-      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${name || ''} ${address || ''}`.trim())}`;
-    }
-
-    // URL-safe Base64 UTF-8 編解碼（用於分享連結完整帶入最新選項與狀態）
-    function encodePayloadToHash(obj) {
-      try {
-        const json = JSON.stringify(obj);
-        const bytes = new TextEncoder().encode(json);
-        let binary = '';
-        for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
-        return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-      } catch (e) {
-        return '';
-      }
-    }
-
-    function decodePayloadFromHash() {
-      try {
-        const h = window.location.hash || '';
-        const match = h.match(/#data=([A-Za-z0-9\-_]+)/);
-        if (!match) return null;
-        let b64 = match[1].replace(/-/g, '+').replace(/_/g, '/');
-        while (b64.length % 4) b64 += '=';
-        const binary = atob(b64);
-        const bytes = new Uint8Array(binary.length);
-        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-        return JSON.parse(new TextDecoder().decode(bytes));
-      } catch (e) {
-        return null;
-      }
-    }
-
-    let toastTimer = null;
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
-    }
-
-    function copyText(text, successMsg) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand('copy');
-        showToast(successMsg);
-      } catch (e) {
-        showToast('複製失敗，請手動複製網址');
-      }
-      document.body.removeChild(ta);
-    }
-
-    // ==================== 預設資料與狀態載入 ====================
-    function getDefaultState() {
+    const DEFAULT_STATE = () => {
       const today = new Date();
-      const fmtISO = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-      const endDay = new Date(today.getTime() + 6 * 86400000);
-      const sampleDates = [];
-      for (let i = 0; i < 7; i++) {
-        const cur = new Date(today.getTime() + i * 86400000);
-        sampleDates.push({ iso: fmtISO(cur), excluded: i === 2, excludedCount: i === 2 ? 1 : 0 });
-      }
-
+      const end = new Date(today);
+      end.setDate(today.getDate() + 13);
       return {
         places: [
           {
-            id: uid(),
-            name: 'Meller 墨樂咖啡廳',
-            address: '桃園市桃園區中正路 1120 號',
-            link: 'https://www.google.com/maps/search/?api=1&query=Meller+%E5%A2%A8%E6%A8%82%E5%92%96%E5%95%A1',
-            note: '手沖咖啡與巴斯克蛋糕很推薦，附近有付費停車場。',
-            tags: ['咖啡廳', '甜點', '停車'],
+            id: "p1",
+            name: "Morni 莫尼早午餐",
+            address: "桃園市桃園區中正路1120號",
+            link: "",
+            note: "環境明亮、附近好停車",
+            tags: ["早午餐", "好停車"],
+            visited: false,
+            recommended: true
+          },
+          {
+            id: "p2",
+            name: "小日和咖啡",
+            address: "桃園市桃園區同德五街25號",
+            link: "",
+            note: "提拉米蘇與手沖咖啡推薦",
+            tags: ["咖啡", "甜點"],
             visited: true,
-            recommended: true
-          },
-          {
-            id: uid(),
-            name: '牧石鍋物 Mushi Shabu',
-            address: '桃園市桃園區同德五街 77 號',
-            link: '',
-            note: '質感系火鍋餐廳，聚餐座位寬敞好聊天。',
-            tags: ['餐廳'],
-            visited: false,
-            recommended: true
-          },
-          {
-            id: uid(),
-            name: '桃園總館 · 蔦屋書店',
-            address: '桃園市桃園區南平路 303 號',
-            link: '',
-            note: '吃完飯很適合去逛街散步，有地下停車場。',
-            tags: ['逛街', '停車'],
-            visited: true,
-            recommended: false
-          },
-          {
-            id: uid(),
-            name: '暖燈小酒館',
-            address: '桃園市桃園區新埔六街 88 號',
-            link: '',
-            note: '晚間串燒小酌酒吧聚會好去處。',
-            tags: ['酒吧', '餐廳'],
-            visited: false,
-            recommended: true
-          },
-          {
-            id: uid(),
-            name: 'Breeze 日光選物咖啡',
-            address: '台北市大安區忠孝東路四段 181 巷',
-            link: '',
-            note: '台北東區逛街休息的咖啡廳口袋名單。',
-            tags: ['咖啡廳', '逛街'],
-            visited: false,
             recommended: true
           }
         ],
-        scopes: ['桃園藝文特區', '台北東區'],
-        customScopeAliases: {},
-        selectedScope: '桃園藝文特區',
-        activeScopeTag: '全部',
-        activePlaceTag: '全部',
-        dateStage: 'calendar',
-        dateRange: {
-          start: fmtISO(today),
-          end: fmtISO(endDay),
-          days: sampleDates
+        zones: ["桃園藝文特區"],
+        activeZone: "桃園藝文特區",
+        customAliases: {},
+        zoneTagFilter: "",
+        voteA: {
+          start: fmtDate(today),
+          end: fmtDate(end),
+          excluded: [],
+          options: [],
+          votes: {},
+          mode: "multi",
+          deadline: "",
+          closed: false
         },
-        polls: {
-          A: {
-            mode: 'multi',
-            deadline: '',
-            allowAdd: true,
-            closed: false,
-            options: [
-              { id: uid(), label: '12/28 (一) 晚上', votes: 2, myVoted: false },
-              { id: uid(), label: '12/29 (二) 中午', votes: 1, myVoted: false }
-            ]
-          },
-          B: {
-            mode: 'single',
-            deadline: '',
-            allowAdd: true,
-            closed: false,
-            options: [
-              { id: uid(), label: 'Meller 墨樂咖啡廳', address: '桃園市桃園區中正路 1120 號', link: '', votes: 1, myVoted: false },
-              { id: uid(), label: '牧石鍋物 Mushi Shabu', address: '桃園市桃園區同德五街 77 號', link: '', votes: 2, myVoted: false }
-            ]
-          }
+        voteB: {
+          options: [],
+          votes: {},
+          mode: "single",
+          deadline: "",
+          allowAdd: true,
+          closed: false
         }
       };
+    };
+
+    let state = DEFAULT_STATE();
+    let editingPlaceId = null;
+    let urlParams = new URLSearchParams(window.location.search);
+    let currentRoom = (urlParams.get("room") || localStorage.getItem("carnet_room") || "default").trim();
+    let viewMode = urlParams.get("mode") || "full"; // full | calendar_a | vote_a | vote_b
+
+    // Local voter ID (so single-vote / toggle works cleanly per device)
+    const voterId = localStorage.getItem("carnet_voter_id") || ("v_" + Math.random().toString(36).slice(2, 10));
+    localStorage.setItem("carnet_voter_id", voterId);
+
+    // Helpers
+    function fmtDate(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+    function shortDateLabel(iso) {
+      const parts = iso.split("-");
+      if (parts.length !== 3) return iso;
+      const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      const wk = ["日", "一", "二", "三", "四", "五", "六"][d.getDay()];
+      return `${Number(parts[1])}/${Number(parts[2])}（${wk}）`;
+    }
+    function mapsUrl(name, address) {
+      return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(`${name || ""} ${address || ""}`.trim());
+    }
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2200);
+    }
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
-    function loadState() {
-      let base = getDefaultState();
+    // URL-safe Base64 encode/decode for #data=
+    function encodeStatePayload(obj) {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const json = JSON.stringify(obj);
+        const bytes = new TextEncoder().encode(json);
+        let bin = "";
+        bytes.forEach(b => bin += String.fromCharCode(b));
+        return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      } catch (e) { return ""; }
+    }
+    function decodeStatePayload(b64) {
+      try {
+        let s = b64.replace(/-/g, "+").replace(/_/g, "/");
+        while (s.length % 4) s += "=";
+        const bin = atob(s);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return JSON.parse(new TextDecoder().decode(bytes));
+      } catch (e) { return null; }
+    }
+
+    // Local storage & Firebase sync
+    function storageKey() { return `carnet_state_${currentRoom}`; }
+    function saveState() {
+      try {
+        localStorage.setItem(storageKey(), JSON.stringify(state));
+      } catch (e) {}
+      if (isFirebaseReady && dbRef) {
+        ignoreNextRemote = true;
+        dbRef.set(state).then(() => {
+          setSyncIndicator(true, `已即時同步（房號：${currentRoom}）`);
+        }).catch(() => {
+          setSyncIndicator(false, "Firebase 寫入受阻，請確認 Rules 已設為 true");
+        }).finally(() => {
+          setTimeout(() => { ignoreNextRemote = false; }, 350);
+        });
+      }
+    }
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(storageKey());
         if (raw) {
           const parsed = JSON.parse(raw);
-          base = { ...base, ...parsed };
-          if (!base.customScopeAliases) base.customScopeAliases = {};
-          if (!base.polls) base.polls = getDefaultState().polls;
-          if (!base.polls.A.hasOwnProperty('closed')) base.polls.A.closed = false;
-          if (!base.polls.B.hasOwnProperty('closed')) base.polls.B.closed = false;
+          state = Object.assign(DEFAULT_STATE(), parsed);
+          state.voteA = Object.assign(DEFAULT_STATE().voteA, parsed.voteA || {});
+          state.voteB = Object.assign(DEFAULT_STATE().voteB, parsed.voteB || {});
+          state.places = Array.isArray(parsed.places) ? parsed.places : [];
+          state.zones = Array.isArray(parsed.zones) ? parsed.zones : [];
+          state.customAliases = parsed.customAliases || {};
         }
-      } catch (e) {
-        console.warn('讀取本機資料失敗，使用預設狀態', e);
-      }
-
-      // 若透過分享連結 (#data=...) 進入，優先套用分享快照確保選項與創作者完全一致
-      const shared = decodePayloadFromHash();
-      if (shared) {
-        if (shared.type === 'calendar_a' && shared.dateRange) {
-          base.dateRange = shared.dateRange;
-          base.dateStage = 'calendar';
-        } else if (shared.type === 'vote_a' && shared.poll) {
-          base.polls.A = { ...shared.poll, options: (shared.poll.options || []).map((o) => ({ ...o, myVoted: false })) };
-          base.dateStage = 'vote';
-        } else if (shared.type === 'vote_b' && shared.poll) {
-          base.polls.B = { ...shared.poll, options: (shared.poll.options || []).map((o) => ({ ...o, myVoted: false })) };
-        }
-      }
-      return base;
+      } catch (e) {}
     }
 
-    let state = loadState();
-    function persistState() {
+    function setSyncIndicator(online, text) {
+      const dot = document.getElementById("syncDot");
+      const statusText = document.getElementById("syncStatusText");
+      dot.className = "w-2 h-2 rounded-full " + (online ? "bg-[#6B8271]" : "bg-[#C29B48]");
+      if (statusText) statusText.textContent = "狀態：" + text;
+    }
+
+    function initFirebase() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        console.warn('儲存本機資料失敗', e);
-      }
-    }
-
-    document.getElementById('room-badge-text').textContent = currentRoom;
-
-    function isPollEnded(part) {
-      const poll = state.polls[part];
-      if (!poll) return false;
-      if (poll.closed) return true;
-      if (poll.deadline && new Date(poll.deadline) < new Date()) return true;
-      return false;
-    }
-
-    // ==================== 分頁切換 ====================
-    function switchTab(tabName) {
-      ['places', 'scope', 'vote'].forEach((t) => {
-        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
-      });
-      document.querySelectorAll('.nav-btn').forEach((btn) => {
-        const isActive = btn.dataset.tab === tabName;
-        btn.style.color = isActive ? '#5C6E58' : '#857E75';
-        btn.classList.toggle('font-semibold', isActive);
-      });
-      if (tabName === 'places') renderPlaces();
-      if (tabName === 'scope') renderScopes();
-      if (tabName === 'vote') {
-        updateReimportButtonLabel();
-        renderVotes();
-      }
-    }
-
-    document.querySelectorAll('.nav-btn').forEach((btn) => {
-      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-    });
-
-    // ==================== 分頁 1：聚餐地點（新增、參考連結、修改） ====================
-    let editingPlaceId = null;
-    let formTags = [];
-    let formVisited = false;
-    let formRecommended = false;
-
-    function detectAutoTags() {
-      const combined = `${document.getElementById('place-name').value} ${document.getElementById('place-address').value} ${document.getElementById('place-note').value}`.toLowerCase();
-      let changed = false;
-      KEYWORD_TAG_MAP.forEach(({ keywords, tag }) => {
-        if (keywords.some((kw) => combined.includes(kw)) && !formTags.includes(tag)) {
-          formTags.push(tag);
-          changed = true;
+        if (!firebase.apps.length) {
+          firebase.initializeApp({ databaseURL: FIREBASE_DATABASE_URL });
         }
+        db = firebase.database();
+        isFirebaseReady = true;
+        connectRoomRef();
+      } catch (e) {
+        isFirebaseReady = false;
+        setSyncIndicator(false, "離線本機模式（未連上 Firebase）");
+      }
+    }
+
+    function connectRoomRef() {
+      if (!db) return;
+      if (dbRef) dbRef.off();
+      const safeRoom = currentRoom.replace(/[.#$[\]/]/g, "_") || "default";
+      dbRef = db.ref("rooms/" + safeRoom);
+      dbRef.on("value", snapshot => {
+        if (ignoreNextRemote) return;
+        const val = snapshot.val();
+        if (val) {
+          state = Object.assign(DEFAULT_STATE(), val);
+          state.voteA = Object.assign(DEFAULT_STATE().voteA, val.voteA || {});
+          state.voteB = Object.assign(DEFAULT_STATE().voteB, val.voteB || {});
+          state.places = Array.isArray(val.places) ? val.places : [];
+          state.zones = Array.isArray(val.zones) ? val.zones : [];
+          state.customAliases = val.customAliases || {};
+          state.voteA.excluded = Array.isArray(state.voteA.excluded) ? state.voteA.excluded : [];
+          state.voteA.options = Array.isArray(state.voteA.options) ? state.voteA.options : [];
+          state.voteA.votes = state.voteA.votes || {};
+          state.voteB.options = Array.isArray(state.voteB.options) ? state.voteB.options : [];
+          state.voteB.votes = state.voteB.votes || {};
+          localStorage.setItem(storageKey(), JSON.stringify(state));
+          renderAll();
+        }
+        setSyncIndicator(true, `已即時同步（房號：${currentRoom}）`);
+      }, () => {
+        setSyncIndicator(false, "Firebase 讀取失敗，請確認 Rules");
       });
-      if (changed) renderFormTags();
     }
 
-    ['place-name', 'place-address', 'place-note'].forEach((id) => {
-      document.getElementById(id).addEventListener('input', detectAutoTags);
-    });
-
-    function getAllAvailableTags() {
-      const set = new Set([...PRESET_TAGS, ...formTags]);
-      state.places.forEach((p) => (p.tags || []).forEach((t) => set.add(t)));
-      return Array.from(set);
+    // Room modal
+    function openRoomModal() {
+      document.getElementById("roomInput").value = currentRoom;
+      document.getElementById("roomModal").classList.remove("hidden");
+    }
+    function closeRoomModal() {
+      document.getElementById("roomModal").classList.add("hidden");
+    }
+    function applyRoom() {
+      const val = document.getElementById("roomInput").value.trim() || "default";
+      currentRoom = val;
+      localStorage.setItem("carnet_room", currentRoom);
+      document.getElementById("roomLabel").textContent = "房號：" + currentRoom;
+      const u = new URL(window.location.href);
+      u.searchParams.set("room", currentRoom);
+      window.history.replaceState({}, "", u.toString());
+      loadLocalState();
+      if (isFirebaseReady) connectRoomRef();
+      renderAll();
+      showToast(`已切換至房號：${currentRoom}`);
+      closeRoomModal();
+    }
+    function copyRoomLink() {
+      const u = new URL(window.location.href.split("#")[0]);
+      u.searchParams.set("room", currentRoom);
+      u.searchParams.delete("mode");
+      copyText(u.toString(), "已複製共編房號網址！");
     }
 
-    function renderFormTags() {
-      const wrap = document.getElementById('form-tags-wrap');
-      wrap.innerHTML = getAllAvailableTags()
-        .map((tag) => {
-          const active = formTags.includes(tag);
-          return `<button type="button" data-form-tag="${escapeHtml(tag)}" class="px-2.5 py-1 rounded-full text-[11px] font-medium border transition ${
-            active ? 'bg-sage text-white border-sage' : 'bg-paper text-muted border-sand hover:border-sage'
-          }">${escapeHtml(tag)}</button>`;
-        })
-        .join('');
+    function copyText(txt, msg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => showToast(msg)).catch(() => fallbackCopy(txt, msg));
+      } else {
+        fallbackCopy(txt, msg);
+      }
+    }
+    function fallbackCopy(txt, msg) {
+      const ta = document.createElement("textarea");
+      ta.value = txt;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      showToast(msg);
+    }
 
-      wrap.querySelectorAll('[data-form-tag]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const t = btn.dataset.formTag;
-          formTags = formTags.includes(t) ? formTags.filter((x) => x !== t) : [...formTags, t];
-          renderFormTags();
+    // Navigation & Special View Modes
+    function switchTab(name) {
+      ["places", "zones", "voting"].forEach(t => {
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== name);
+      });
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === name);
+      });
+      if (name === "zones") renderZoneResults();
+      if (name === "voting") renderVoting();
+    }
+
+    function applyViewModeUI() {
+      const banner = document.getElementById("modeBanner");
+      const bannerText = document.getElementById("modeBannerText");
+      const nav = document.getElementById("bottomNav");
+      const voteASec = document.getElementById("voteASection");
+      const voteBSec = document.getElementById("voteBSection");
+      const voteAConfig = document.getElementById("voteAConfig");
+      const voteACalBlock = document.getElementById("voteACalendarBlock");
+      const voteACalActions = document.getElementById("voteACalActions");
+      const voteABallotBlock = document.getElementById("voteABallotBlock");
+      const voteAControls = document.getElementById("voteAControls");
+      const voteBConfig = document.getElementById("voteBConfig");
+      const voteBControls = document.getElementById("voteBControls");
+
+      if (viewMode === "full") {
+        banner.classList.add("hidden");
+        nav.classList.remove("hidden");
+        voteASec.classList.remove("hidden");
+        voteBSec.classList.remove("hidden");
+        voteAConfig.classList.remove("hidden");
+        voteACalBlock.classList.remove("hidden");
+        voteACalActions.classList.remove("hidden");
+        voteABallotBlock.classList.remove("hidden");
+        voteAControls.classList.remove("hidden");
+        voteBConfig.classList.remove("hidden");
+        voteBControls.classList.remove("hidden");
+        return;
+      }
+
+      switchTab("voting");
+      banner.classList.remove("hidden");
+      nav.classList.add("hidden");
+
+      if (viewMode === "calendar_a") {
+        bannerText.textContent = "目前為「日曆排除模式」：請點擊劃掉不能去的日期";
+        voteASec.classList.remove("hidden");
+        voteBSec.classList.add("hidden");
+        voteAConfig.classList.add("hidden");
+        voteACalBlock.classList.remove("hidden");
+        voteACalActions.classList.add("hidden");
+        voteABallotBlock.classList.add("hidden");
+      } else if (viewMode === "vote_a") {
+        bannerText.textContent = "目前為「A 區日期投票模式」：請勾選可參加的日期";
+        voteASec.classList.remove("hidden");
+        voteBSec.classList.add("hidden");
+        voteAConfig.classList.add("hidden");
+        voteACalBlock.classList.add("hidden");
+        voteABallotBlock.classList.remove("hidden");
+        voteAControls.classList.add("hidden");
+      } else if (viewMode === "vote_b") {
+        bannerText.textContent = "目前為「B 區地點投票模式」：可直接點地圖並投票";
+        voteASec.classList.add("hidden");
+        voteBSec.classList.remove("hidden");
+        voteBConfig.classList.add("hidden");
+        voteBControls.classList.add("hidden");
+      }
+    }
+
+    function exitSpecialMode() {
+      viewMode = "full";
+      const u = new URL(window.location.href.split("#")[0]);
+      u.searchParams.delete("mode");
+      window.history.replaceState({}, "", u.toString());
+      applyViewModeUI();
+      renderVoting();
+    }
+
+    // =====================================================
+    // TAB 1: PLACES
+    // =====================================================
+    function detectTags(text) {
+      const lower = (text || "").toLowerCase();
+      const found = [];
+      AUTO_TAG_RULES.forEach(rule => {
+        if (rule.words.some(w => lower.includes(w.toLowerCase()))) found.push(rule.tag);
+      });
+      return found;
+    }
+
+    function savePlace() {
+      const name = document.getElementById("placeName").value.trim();
+      const address = document.getElementById("placeAddress").value.trim();
+      const link = document.getElementById("placeLink").value.trim();
+      const note = document.getElementById("placeNote").value.trim();
+      const customRaw = document.getElementById("placeCustomTags").value.trim();
+      const visited = document.getElementById("placeVisited").checked;
+      const recommended = document.getElementById("placeRecommended").checked;
+      if (!name) return showToast("請先輸入店名");
+
+      const autoTags = detectTags(`${name} ${note}`);
+      const customTags = customRaw ? customRaw.split(/[,，、\s]+/).map(t => t.trim()).filter(Boolean) : [];
+      const tags = Array.from(new Set([...autoTags, ...customTags]));
+
+      if (editingPlaceId) {
+        const idx = state.places.findIndex(p => p.id === editingPlaceId);
+        if (idx !== -1) {
+          state.places[idx] = { ...state.places[idx], name, address, link, note, tags, visited, recommended };
+        }
+        showToast("已更新地點資料");
+      } else {
+        state.places.unshift({
+          id: "p_" + Date.now(),
+          name, address, link, note, tags, visited, recommended
         });
-      });
+        showToast("已加入聚餐地點");
+      }
+      resetPlaceForm();
+      saveState();
+      renderPlaces();
+      renderZoneResults();
     }
 
-    document.getElementById('add-custom-tag-btn').addEventListener('click', () => {
-      const input = document.getElementById('custom-tag-input');
-      const val = input.value.trim();
-      if (!val) return;
-      if (!formTags.includes(val)) formTags.push(val);
-      input.value = '';
-      renderFormTags();
-    });
-
-    function updateFormStatusButtons() {
-      const vBtn = document.getElementById('toggle-visited-btn');
-      const rBtn = document.getElementById('toggle-recommended-btn');
-      vBtn.className = `flex-1 py-1.5 rounded-xl border text-xs font-medium transition ${
-        formVisited ? 'bg-sage-light border-sage text-sage font-semibold' : 'bg-paper border-sand text-muted'
-      }`;
-      rBtn.className = `flex-1 py-1.5 rounded-xl border text-xs font-medium transition ${
-        formRecommended ? 'bg-terracotta-light border-terracotta text-terracotta-dark font-semibold' : 'bg-paper border-sand text-muted'
-      }`;
+    function editPlace(id) {
+      const p = state.places.find(x => x.id === id);
+      if (!p) return;
+      editingPlaceId = id;
+      document.getElementById("placeFormTitle").textContent = "修改聚餐地點";
+      document.getElementById("savePlaceBtn").textContent = "儲存修改";
+      document.getElementById("cancelEditBtn").classList.remove("hidden");
+      document.getElementById("placeName").value = p.name || "";
+      document.getElementById("placeAddress").value = p.address || "";
+      document.getElementById("placeLink").value = p.link || "";
+      document.getElementById("placeNote").value = p.note || "";
+      document.getElementById("placeCustomTags").value = (p.tags || []).join(", ");
+      document.getElementById("placeVisited").checked = !!p.visited;
+      document.getElementById("placeRecommended").checked = !!p.recommended;
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
-
-    document.getElementById('toggle-visited-btn').addEventListener('click', () => {
-      formVisited = !formVisited;
-      updateFormStatusButtons();
-    });
-    document.getElementById('toggle-recommended-btn').addEventListener('click', () => {
-      formRecommended = !formRecommended;
-      updateFormStatusButtons();
-    });
 
     function resetPlaceForm() {
       editingPlaceId = null;
-      document.getElementById('place-form').reset();
-      formTags = [];
-      formVisited = false;
-      formRecommended = false;
-      document.getElementById('place-form-eyebrow').textContent = 'Lieu · Add';
-      document.getElementById('place-form-title').textContent = '登記新口袋名單';
-      document.getElementById('place-form-badge').textContent = '自動偵測標籤';
-      document.getElementById('place-form-badge').className = 'text-[10px] text-muted bg-cream px-2 py-0.5 rounded-full border border-sand shrink-0';
-      document.getElementById('place-submit-btn').textContent = '加入聚餐口袋名單';
-      document.getElementById('cancel-edit-place-btn').classList.add('hidden');
-      document.getElementById('place-form-card').classList.remove('ring-2', 'ring-sage/50');
-      updateFormStatusButtons();
-      renderFormTags();
+      document.getElementById("placeFormTitle").textContent = "新增聚餐地點";
+      document.getElementById("savePlaceBtn").textContent = "加入聚餐清單";
+      document.getElementById("cancelEditBtn").classList.add("hidden");
+      ["placeName", "placeAddress", "placeLink", "placeNote", "placeCustomTags"].forEach(id => {
+        document.getElementById(id).value = "";
+      });
+      document.getElementById("placeVisited").checked = false;
+      document.getElementById("placeRecommended").checked = false;
     }
 
-    function startEditPlace(placeId) {
-      const item = state.places.find((p) => p.id === placeId);
-      if (!item) return;
-      editingPlaceId = item.id;
-      document.getElementById('place-name').value = item.name || '';
-      document.getElementById('place-address').value = item.address || '';
-      document.getElementById('place-link').value = item.link || '';
-      document.getElementById('place-note').value = item.note || '';
-      formTags = [...(item.tags || [])];
-      formVisited = !!item.visited;
-      formRecommended = !!item.recommended;
-
-      document.getElementById('place-form-eyebrow').textContent = 'Lieu · Edit';
-      document.getElementById('place-form-title').textContent = '修改口袋名單';
-      document.getElementById('place-form-badge').textContent = '編輯模式中';
-      document.getElementById('place-form-badge').className = 'text-[10px] text-sage bg-sage-light px-2 py-0.5 rounded-full border border-sage/30 font-semibold shrink-0';
-      document.getElementById('place-submit-btn').textContent = '儲存修改';
-      document.getElementById('cancel-edit-place-btn').classList.remove('hidden');
-      document.getElementById('place-form-card').classList.add('ring-2', 'ring-sage/50');
-
-      updateFormStatusButtons();
-      renderFormTags();
-      document.getElementById('place-form-card').scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-
-    document.getElementById('cancel-edit-place-btn').addEventListener('click', () => {
-      resetPlaceForm();
-      showToast('已取消編輯');
-    });
-
-    document.getElementById('place-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const name = document.getElementById('place-name').value.trim();
-      const address = document.getElementById('place-address').value.trim();
-      const link = normalizeUrl(document.getElementById('place-link').value);
-      const note = document.getElementById('place-note').value.trim();
-      if (!name) return;
-
-      if (editingPlaceId) {
-        const idx = state.places.findIndex((p) => p.id === editingPlaceId);
-        if (idx !== -1) {
-          state.places[idx] = { ...state.places[idx], name, address, link, note, tags: [...formTags], visited: formVisited, recommended: formRecommended };
-          showToast('已儲存修改並同步更新聚餐範圍');
-        }
-      } else {
-        state.places.unshift({ id: uid(), name, address, link, note, tags: [...formTags], visited: formVisited, recommended: formRecommended });
-        showToast('已加入口袋名單！');
-      }
-
-      persistState();
-      resetPlaceForm();
+    function deletePlace(id) {
+      if (!confirm("確定要刪除這個地點嗎？")) return;
+      state.places = state.places.filter(p => p.id !== id);
+      saveState();
       renderPlaces();
-      renderScopes();
-    });
+      renderZoneResults();
+    }
 
     function renderPlaces() {
-      const filterTags = ['全部', ...getAllAvailableTags()];
-      const filterWrap = document.getElementById('place-tag-filter');
-      filterWrap.innerHTML = filterTags
-        .map((t) => {
-          const active = state.activePlaceTag === t;
-          return `<button type="button" data-filter-tag="${escapeHtml(t)}" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] border transition ${
-            active ? 'bg-ink text-white border-ink' : 'bg-paper text-muted border-sand'
-          }">${escapeHtml(t)}</button>`;
-        })
-        .join('');
-
-      filterWrap.querySelectorAll('[data-filter-tag]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          state.activePlaceTag = btn.dataset.filterTag;
-          persistState();
-          renderPlaces();
-        });
+      const kw = (document.getElementById("placeSearch").value || "").trim().toLowerCase();
+      const filtered = state.places.filter(p => {
+        if (!kw) return true;
+        return `${p.name} ${p.address} ${p.note} ${(p.tags || []).join(" ")}`.toLowerCase().includes(kw);
       });
-
-      const list = state.places.filter((p) => state.activePlaceTag === '全部' || (p.tags || []).includes(state.activePlaceTag));
-      document.getElementById('places-count').textContent = list.length;
-      const container = document.getElementById('places-list');
-
-      if (!list.length) {
-        container.innerHTML = '<div class="text-center py-8 text-xs text-muted border border-dashed border-sand rounded-2xl bg-paper/60">目前沒有符合此標籤的地點</div>';
-        return;
-      }
-
-      container.innerHTML = list
-        .map((p) => {
-          const mapUrl = buildMapUrl(p.name, p.address);
-          const customLinkHtml = p.link
-            ? `<a href="${escapeHtml(p.link)}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-terracotta-dark bg-terracotta-light/80 hover:bg-terracotta-light px-2 py-0.5 rounded-md transition">連結 ↗</a>`
-            : '';
-
-          return `
-            <article class="french-card rounded-2xl p-3.5 space-y-2">
-              <div class="flex items-start justify-between gap-2">
-                <div class="min-w-0">
-                  <h3 class="font-serif text-sm font-bold text-ink">${escapeHtml(p.name)}</h3>
-                  ${p.address ? `<p class="text-[11px] text-muted mt-0.5 break-words">${escapeHtml(p.address)}</p>` : ''}
-                </div>
-                <div class="flex items-center gap-1 shrink-0">
-                  <button type="button" data-edit-place="${p.id}" class="text-[11px] text-sage hover:bg-sage-light px-2 py-1 rounded-lg transition">修改</button>
-                  <button type="button" data-del-place="${p.id}" class="text-[11px] text-muted hover:text-terracotta-dark px-1.5 py-1 rounded-lg transition">刪除</button>
-                </div>
-              </div>
-              ${p.note ? `<p class="text-xs text-ink/85 bg-cream/70 rounded-xl px-2.5 py-2 leading-relaxed">${escapeHtml(p.note)}</p>` : ''}
-              <div class="flex flex-wrap gap-1">
-                ${(p.tags || []).map((t) => `<span class="text-[10px] px-2 py-0.5 rounded-full bg-butter text-ink border border-sand">${escapeHtml(t)}</span>`).join('')}
-              </div>
-              <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-dashed border-sand flex-wrap">
-                <div class="flex gap-1.5">
-                  <button type="button" data-toggle-visited="${p.id}" class="text-[11px] px-2 py-1 rounded-lg border transition ${
-                    p.visited ? 'bg-sage-light border-sage text-sage font-semibold' : 'bg-paper border-sand text-muted'
-                  }">✓ 去過</button>
-                  <button type="button" data-toggle-rec="${p.id}" class="text-[11px] px-2 py-1 rounded-lg border transition ${
-                    p.recommended ? 'bg-terracotta-light border-terracotta text-terracotta-dark font-semibold' : 'bg-paper border-sand text-muted'
-                  }">★ 推薦</button>
-                </div>
-                <div class="flex items-center gap-2">
-                  ${customLinkHtml}
-                  <a href="${mapUrl}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-sage underline">地圖 ↗</a>
-                </div>
-              </div>
-            </article>`;
-        })
-        .join('');
-
-      container.querySelectorAll('[data-edit-place]').forEach((btn) => btn.addEventListener('click', () => startEditPlace(btn.dataset.editPlace)));
-      container.querySelectorAll('[data-del-place]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          state.places = state.places.filter((p) => p.id !== btn.dataset.delPlace);
-          if (editingPlaceId === btn.dataset.delPlace) resetPlaceForm();
-          persistState();
-          renderPlaces();
-          renderScopes();
-          showToast('已刪除地點');
-        });
-      });
-      container.querySelectorAll('[data-toggle-visited]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const item = state.places.find((p) => p.id === btn.dataset.toggleVisited);
-          if (item) { item.visited = !item.visited; persistState(); renderPlaces(); }
-        });
-      });
-      container.querySelectorAll('[data-toggle-rec]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const item = state.places.find((p) => p.id === btn.dataset.toggleRec);
-          if (item) { item.recommended = !item.recommended; persistState(); renderPlaces(); }
-        });
-      });
-    }
-
-    // ==================== 分頁 2：聚餐範圍（即時連動 + 地圖連結） ====================
-    let liveScopeQuery = '';
-    const getActiveScopeName = () => (liveScopeQuery.trim() || state.selectedScope || '').trim();
-
-    function getExpandedKeywordsForScope(scopeName) {
-      const target = (scopeName || '').trim().toLowerCase();
-      if (!target) return [];
-      const tokens = new Set([target]);
-      const stripped = target.replace(/(特區|地區|商圈|車站|附近|周邊|區|市|縣)/g, '');
-      if (stripped.length >= 2) tokens.add(stripped);
-
-      BUILTIN_ZONE_ALIASES.forEach(({ triggers, aliases }) => {
-        const hit = triggers.some((tr) => {
-          const low = tr.toLowerCase();
-          return target.includes(low) || low.includes(target) || (stripped.length >= 2 && low.includes(stripped));
-        });
-        if (hit) aliases.forEach((a) => tokens.add(a.toLowerCase()));
-      });
-
-      const userExtra = (state.customScopeAliases && state.customScopeAliases[scopeName]) || [];
-      userExtra.forEach((a) => tokens.add(a.toLowerCase()));
-      return Array.from(tokens);
-    }
-
-    function getFilteredScopePlaces() {
-      const keywords = getExpandedKeywordsForScope(getActiveScopeName());
-      return state.places.filter((p) => {
-        const haystack = `${p.name} ${p.address} ${p.note}`.toLowerCase();
-        const matchScope = !keywords.length || keywords.some((kw) => haystack.includes(kw));
-        const matchTag = state.activeScopeTag === '全部' || (p.tags || []).includes(state.activeScopeTag);
-        return matchScope && matchTag;
-      });
-    }
-
-    function triggerScopeSyncFlash() {
-      const sec = document.getElementById('scope-results-section');
-      if (!sec) return;
-      sec.classList.remove('sync-flash');
-      void sec.offsetWidth;
-      sec.classList.add('sync-flash');
-    }
-
-    function updateReimportButtonLabel() {
-      const el = document.getElementById('reimport-scope-label');
-      if (el) el.textContent = getActiveScopeName() || '全部地點';
-    }
-
-    document.getElementById('scope-input').addEventListener('input', (e) => {
-      liveScopeQuery = e.target.value;
-      renderScopeResultsOnly();
-      updateReimportButtonLabel();
-    });
-
-    document.getElementById('add-scope-btn').addEventListener('click', () => {
-      const input = document.getElementById('scope-input');
-      const val = input.value.trim();
-      if (!val) return;
-      if (state.scopes.length >= 10 && !state.scopes.includes(val)) return showToast('最多只能建立 10 個目標範圍');
-      if (!state.scopes.includes(val)) state.scopes.push(val);
-      state.selectedScope = val;
-      liveScopeQuery = '';
-      input.value = '';
-      persistState();
-      renderScopes();
-      triggerScopeSyncFlash();
-      showToast(`已切換至「${val}」`);
-    });
-
-    document.getElementById('clear-scopes-btn').addEventListener('click', () => {
-      state.scopes = [];
-      state.selectedScope = '';
-      liveScopeQuery = '';
-      document.getElementById('scope-input').value = '';
-      persistState();
-      renderScopes();
-      triggerScopeSyncFlash();
-      showToast('已清空目標範圍');
-    });
-
-    document.getElementById('add-scope-alias-btn').addEventListener('click', () => {
-      const scopeName = state.selectedScope;
-      if (!scopeName) return showToast('請先選擇一個目標範圍');
-      const input = document.getElementById('scope-extra-alias-input');
-      const val = input.value.trim();
-      if (!val) return;
-      if (!state.customScopeAliases[scopeName]) state.customScopeAliases[scopeName] = [];
-      if (!state.customScopeAliases[scopeName].includes(val)) state.customScopeAliases[scopeName].push(val);
-      input.value = '';
-      persistState();
-      renderScopes();
-      triggerScopeSyncFlash();
-      showToast(`已補充「${val}」並即時連動`);
-    });
-
-    function importScopePlacesToPollB() {
-      const list = getFilteredScopePlaces();
-      if (!list.length) return showToast('目前範圍內沒有可代入的地點');
-      const existing = new Set(state.polls.B.options.map((o) => o.label));
-      let added = 0;
-      list.forEach((p) => {
-        if (!existing.has(p.name)) {
-          state.polls.B.options.push({
-            id: uid(),
-            label: p.name,
-            address: p.address || '',
-            link: p.link || '',
-            votes: 0,
-            myVoted: false
-          });
-          added++;
-        }
-      });
-      persistState();
-      showToast(added ? `已代入 ${added} 個地點至投票 B 區` : '範圍內地點皆已在投票 B 區');
-    }
-
-    document.getElementById('import-scope-to-poll-btn').addEventListener('click', () => {
-      importScopePlacesToPollB();
-      switchTab('vote');
-    });
-
-    function renderScopeResultsOnly() {
-      const activeScope = getActiveScopeName();
-      const expanded = getExpandedKeywordsForScope(activeScope);
-      document.getElementById('scope-alias-list').textContent = expanded.length ? expanded.join('、') : '尚未選擇範圍（顯示全部地點）';
-      document.getElementById('scope-active-badge').textContent = activeScope || '全部地點';
-
-      const filtered = getFilteredScopePlaces();
-      document.getElementById('scope-results-count').textContent = filtered.length;
-      const listWrap = document.getElementById('scope-results-list');
+      document.getElementById("placesCount").textContent = filtered.length;
+      const box = document.getElementById("placesList");
       if (!filtered.length) {
-        listWrap.innerHTML = `<div class="text-center py-8 text-xs text-muted border border-dashed border-sand rounded-2xl bg-paper/60 px-3">「${escapeHtml(activeScope || '目前範圍')}」尚無符合條件的地點</div>`;
+        box.innerHTML = `<div class="text-center text-xs text-[#787069] py-6">目前沒有符合的聚餐地點</div>`;
         return;
       }
-
-      listWrap.innerHTML = filtered
-        .map((p) => {
-          const mapUrl = buildMapUrl(p.name, p.address);
-          const customLink = p.link
-            ? `<a href="${escapeHtml(p.link)}" target="_blank" rel="noopener noreferrer" class="text-[10px] font-semibold text-terracotta-dark bg-terracotta-light px-2 py-0.5 rounded-md shrink-0">連結 ↗</a>`
-            : '';
-          return `
-            <div class="french-card rounded-2xl p-3 space-y-2">
-              <div class="flex items-start justify-between gap-2">
-                <div class="min-w-0">
-                  <h3 class="font-serif text-sm font-bold text-ink truncate">${escapeHtml(p.name)}</h3>
-                  <p class="text-[11px] text-muted truncate">${escapeHtml(p.address || '未填寫地址')}</p>
-                </div>
-                <div class="flex items-center gap-1.5 shrink-0">
-                  ${customLink}
-                  <a href="${mapUrl}" target="_blank" rel="noopener noreferrer" class="text-[10px] font-semibold text-sage bg-sage-light px-2 py-0.5 rounded-md">地圖 ↗</a>
-                </div>
-              </div>
-              <div class="flex flex-wrap gap-1">
-                ${(p.tags || []).map((t) => `<span class="text-[10px] px-2 py-0.5 rounded-full bg-butter border border-sand">${escapeHtml(t)}</span>`).join('')}
-              </div>
-            </div>`;
-        })
-        .join('');
+      box.innerHTML = filtered.map(p => `
+        <div class="card p-3.5 space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-bold text-sm text-[#2C2825] break-words">${escapeHtml(p.name)}</div>
+              <div class="text-xs text-[#787069] mt-0.5 break-words">${escapeHtml(p.address || "未填寫地址")}</div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button onclick="editPlace('${p.id}')" class="p-1.5 rounded-lg hover:bg-[#F4EFE7] text-[#6B8271]" title="修改">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+              </button>
+              <button onclick="deletePlace('${p.id}')" class="p-1.5 rounded-lg hover:bg-[#F7ECE8] text-[#B86B56]" title="刪除">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+              </button>
+            </div>
+          </div>
+          ${p.note ? `<p class="text-xs text-[#5C554F] bg-[#FCFBF8] px-2.5 py-1.5 rounded-lg border border-[#EFEAE1]">${escapeHtml(p.note)}</p>` : ""}
+          <div class="flex flex-wrap gap-1.5">
+            ${p.recommended ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-[#FAF3E0] text-[#9E7B2C] font-semibold">★ 推薦</span>` : ""}
+            ${p.visited ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-[#EBF0EC] text-[#4E6454] font-semibold">✓ 去過</span>` : ""}
+            ${(p.tags || []).map(t => `<span class="text-[10px] px-2 py-0.5 rounded-full bg-[#F3EEE6] text-[#5C554F]">#${escapeHtml(t)}</span>`).join("")}
+          </div>
+          <div class="flex items-center gap-2 pt-1">
+            <a href="${mapsUrl(p.name, p.address)}" target="_blank" rel="noopener" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#EBF0EC] text-[#4E6454]">地圖搜尋 ↗</a>
+            ${p.link ? `<a href="${escapeHtml(p.link)}" target="_blank" rel="noopener" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#F7ECE8] text-[#B86B56]">參考連結 ↗</a>` : ""}
+          </div>
+        </div>
+      `).join("");
     }
 
-    function renderScopes() {
-      document.getElementById('scope-limit-text').textContent = `${state.scopes.length} / 10`;
-      const chipsWrap = document.getElementById('scope-chips');
-      chipsWrap.innerHTML = state.scopes.length
-        ? state.scopes.map((s) => {
-            const active = !liveScopeQuery.trim() && state.selectedScope === s;
-            return `
-              <div class="inline-flex items-center max-w-full min-w-0 rounded-full border overflow-hidden transition ${
-                active ? 'bg-sage text-white border-sage shadow-sm' : 'bg-paper text-ink border-sand'
-              }">
-                <button type="button" data-select-scope="${escapeHtml(s)}" class="px-3 py-1 text-xs font-medium truncate min-w-0">${escapeHtml(s)}</button>
-                <button type="button" data-remove-scope="${escapeHtml(s)}" class="pr-2.5 pl-1 py-1 text-[11px] opacity-80 hover:opacity-100 shrink-0">×</button>
-              </div>`;
-          }).join('')
-        : '<span class="text-[11px] text-muted italic">尚無目標範圍，輸入後按「加入範圍」</span>';
-
-      chipsWrap.querySelectorAll('[data-select-scope]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          state.selectedScope = btn.dataset.selectScope;
-          liveScopeQuery = '';
-          document.getElementById('scope-input').value = '';
-          persistState();
-          renderScopes();
-          triggerScopeSyncFlash();
-        });
-      });
-      chipsWrap.querySelectorAll('[data-remove-scope]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const target = btn.dataset.removeScope;
-          state.scopes = state.scopes.filter((x) => x !== target);
-          if (state.selectedScope === target) state.selectedScope = state.scopes[0] || '';
-          persistState();
-          renderScopes();
-          triggerScopeSyncFlash();
-        });
-      });
-
-      const customWrap = document.getElementById('scope-custom-alias-chips');
-      const customList = (state.customScopeAliases && state.customScopeAliases[state.selectedScope]) || [];
-      customWrap.innerHTML = customList
-        .map((alias) => `
-          <span class="inline-flex items-center gap-1 bg-paper border border-sage/40 text-sage text-[10px] font-medium px-2 py-0.5 rounded-full">
-            <span>+${escapeHtml(alias)}</span>
-            <button type="button" data-del-alias="${escapeHtml(alias)}" class="hover:text-terracotta-dark leading-none">×</button>
-          </span>`)
-        .join('');
-      customWrap.querySelectorAll('[data-del-alias]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          state.customScopeAliases[state.selectedScope] = (state.customScopeAliases[state.selectedScope] || []).filter((a) => a !== btn.dataset.delAlias);
-          persistState();
-          renderScopes();
-          triggerScopeSyncFlash();
-        });
-      });
-
-      const tags = ['全部', ...getAllAvailableTags()];
-      const tagWrap = document.getElementById('scope-tag-filter');
-      tagWrap.innerHTML = tags
-        .map((t) => {
-          const active = state.activeScopeTag === t;
-          return `<button type="button" data-scope-tag="${escapeHtml(t)}" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] border transition ${
-            active ? 'bg-ink text-white border-ink' : 'bg-paper text-muted border-sand'
-          }">${escapeHtml(t)}</button>`;
-        })
-        .join('');
-      tagWrap.querySelectorAll('[data-scope-tag]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          state.activeScopeTag = btn.dataset.scopeTag;
-          persistState();
-          renderScopes();
-          triggerScopeSyncFlash();
-        });
-      });
-
-      renderScopeResultsOnly();
-      updateReimportButtonLabel();
+    // =====================================================
+    // TAB 2: ZONES
+    // =====================================================
+    function getZoneKeywords(zoneName) {
+      if (!zoneName) return [];
+      const base = [zoneName];
+      const dict = AREA_ALIASES[zoneName] || [];
+      const custom = (state.customAliases && state.customAliases[zoneName]) || [];
+      return Array.from(new Set([...base, ...dict, ...custom]));
     }
 
-    // ==================== 分頁 3：投票（獨立分享連結 + 結束鎖定 + 勝出標註） ====================
-    const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
-    function formatDateLabel(iso) {
-      const [y, m, d] = iso.split('-').map(Number);
-      const dt = new Date(y, m - 1, d);
-      return `${m}/${d} (${WEEKDAYS[dt.getDay()]})`;
+    function addZone() {
+      const input = document.getElementById("zoneInput");
+      const val = input.value.trim();
+      if (!val) return;
+      if (state.zones.length >= 10) return showToast("最多設定 10 個目標範圍");
+      if (!state.zones.includes(val)) state.zones.push(val);
+      state.activeZone = val;
+      input.value = "";
+      saveState();
+      renderZones();
+      renderZoneResults(true);
     }
 
-    function setDateStage(stage) {
-      state.dateStage = stage;
-      persistState();
-      const isCal = stage === 'calendar';
-      document.getElementById('a-calendar-panel').classList.toggle('hidden', !isCal);
-      document.getElementById('a-vote-panel').classList.toggle('hidden', isCal);
-
-      const calBtn = document.getElementById('a-stage-calendar-btn');
-      const voteBtn = document.getElementById('a-stage-vote-btn');
-      calBtn.className = `py-1.5 rounded-lg text-[11px] font-semibold transition ${isCal ? 'bg-sage text-white shadow-sm' : 'text-muted hover:text-ink'}`;
-      voteBtn.className = `py-1.5 rounded-lg text-[11px] font-semibold transition ${!isCal ? 'bg-sage text-white shadow-sm' : 'text-muted hover:text-ink'}`;
-      if (isCal) renderDateCalendar();
-      else renderPoll('A');
+    function selectZone(z) {
+      state.activeZone = z;
+      saveState();
+      renderZones();
+      renderZoneResults(true);
     }
 
-    function renderDateCalendar() {
-      document.getElementById('cal-start-date').value = state.dateRange.start || '';
-      document.getElementById('cal-end-date').value = state.dateRange.end || '';
-      const days = state.dateRange.days || [];
-      const remaining = days.filter((d) => !d.excluded).length;
-      document.getElementById('cal-remaining-count').textContent = `剩餘 ${remaining} / ${days.length} 天`;
+    function removeZone(z) {
+      state.zones = state.zones.filter(x => x !== z);
+      if (state.activeZone === z) state.activeZone = state.zones[0] || "";
+      saveState();
+      renderZones();
+      renderZoneResults(true);
+    }
 
-      const grid = document.getElementById('cal-grid');
-      if (!days.length) {
-        grid.innerHTML = '<div class="col-span-7 text-center py-5 text-xs text-muted border border-dashed border-sand rounded-xl">請設定開始與結束日期並產生日曆</div>';
+    function clearAllZones() {
+      state.zones = [];
+      state.activeZone = "";
+      state.zoneTagFilter = "";
+      saveState();
+      renderZones();
+      renderZoneResults(true);
+    }
+
+    function addZoneAlias() {
+      const z = state.activeZone;
+      if (!z) return;
+      const val = document.getElementById("aliasInput").value.trim();
+      if (!val) return;
+      state.customAliases[z] = state.customAliases[z] || [];
+      if (!state.customAliases[z].includes(val)) state.customAliases[z].push(val);
+      document.getElementById("aliasInput").value = "";
+      saveState();
+      renderZones();
+      renderZoneResults(true);
+    }
+
+    function removeZoneAlias(alias) {
+      const z = state.activeZone;
+      if (!z || !state.customAliases[z]) return;
+      state.customAliases[z] = state.customAliases[z].filter(a => a !== alias);
+      saveState();
+      renderZones();
+      renderZoneResults(true);
+    }
+
+    function setZoneTagFilter(tag) {
+      state.zoneTagFilter = state.zoneTagFilter === tag ? "" : tag;
+      renderZoneResults(true);
+    }
+
+    function renderZones() {
+      const chips = document.getElementById("zoneChips");
+      chips.innerHTML = state.zones.map(z => {
+        const active = z === state.activeZone;
+        return `
+          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs max-w-full ${active ? "bg-[#6B8271] text-white font-semibold" : "bg-[#F3EEE6] text-[#2C2825]"}">
+            <button onclick="selectZone('${escapeHtml(z)}')" class="truncate max-w-[160px]">${escapeHtml(z)}</button>
+            <button onclick="removeZone('${escapeHtml(z)}')" class="shrink-0 opacity-80 hover:opacity-100">×</button>
+          </span>
+        `;
+      }).join("");
+
+      const aliasBox = document.getElementById("aliasBox");
+      if (!state.activeZone) {
+        aliasBox.classList.add("hidden");
         return;
       }
+      aliasBox.classList.remove("hidden");
+      document.getElementById("activeZoneName").textContent = state.activeZone;
+      const builtIn = AREA_ALIASES[state.activeZone] || [];
+      const custom = state.customAliases[state.activeZone] || [];
+      document.getElementById("aliasChips").innerHTML =
+        builtIn.map(a => `<span class="text-[10px] px-2 py-0.5 rounded bg-[#EBF0EC] text-[#4E6454]">${escapeHtml(a)}</span>`).join("") +
+        custom.map(a => `<span class="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded bg-[#FAF3E0] text-[#9E7B2C]">${escapeHtml(a)}<button onclick="removeZoneAlias('${escapeHtml(a)}')">×</button></span>`).join("");
+    }
 
-      const [fy, fm, fd] = days[0].iso.split('-').map(Number);
-      const leadingBlanks = new Date(fy, fm - 1, fd).getDay();
-      const blanksHtml = Array.from({ length: leadingBlanks }).map(() => '<div aria-hidden="true"></div>').join('');
-      const daysHtml = days
-        .map((d, idx) => {
-          const [, m, dayNum] = d.iso.split('-').map(Number);
-          return `
-            <button type="button" data-cal-idx="${idx}" class="py-2 px-0.5 rounded-xl border text-center transition min-w-0 ${
-              d.excluded ? 'bg-cream/60 border-dashed border-terracotta/60 text-muted line-through' : 'bg-paper border-sand text-ink hover:border-sage shadow-sm'
-            }">
-              <div class="text-[11px] font-semibold leading-tight">${m}/${dayNum}</div>
-              <div class="text-[9px] mt-0.5 leading-tight ${d.excluded ? 'text-terracotta-dark no-underline' : 'text-sage'}">
-                ${d.excluded ? `不可${d.excludedCount ? `(${d.excludedCount})` : ''}` : '可'}
-              </div>
-            </button>`;
-        })
-        .join('');
-
-      grid.innerHTML = blanksHtml + daysHtml;
-      grid.querySelectorAll('[data-cal-idx]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const item = state.dateRange.days[Number(btn.dataset.calIdx)];
-          if (!item) return;
-          item.excluded = !item.excluded;
-          item.excludedCount = item.excluded ? (item.excludedCount || 0) + 1 : 0;
-          persistState();
-          renderDateCalendar();
-        });
+    function getMatchedZonePlaces() {
+      const liveInput = (document.getElementById("zoneInput").value || "").trim();
+      const targetZones = liveInput ? [liveInput] : (state.activeZone ? [state.activeZone] : state.zones);
+      if (!targetZones.length) return state.places;
+      const keywords = Array.from(new Set(targetZones.flatMap(z => getZoneKeywords(z)))).map(k => k.toLowerCase());
+      return state.places.filter(p => {
+        const hay = `${p.name} ${p.address} ${p.note}`.toLowerCase();
+        return keywords.some(k => hay.includes(k));
       });
     }
 
-    document.getElementById('a-stage-calendar-btn').addEventListener('click', () => setDateStage('calendar'));
-    document.getElementById('a-stage-vote-btn').addEventListener('click', () => setDateStage('vote'));
+    function renderZoneResults(flash = false) {
+      let matched = getMatchedZonePlaces();
+      const allTags = Array.from(new Set(matched.flatMap(p => p.tags || [])));
+      document.getElementById("zoneTagFilterBar").innerHTML = allTags.map(t => `
+        <button onclick="setZoneTagFilter('${escapeHtml(t)}')" class="text-[11px] px-2.5 py-0.5 rounded-full border ${state.zoneTagFilter === t ? "bg-[#6B8271] text-white border-[#6B8271]" : "bg-white text-[#5C554F] border-[#E6DFD3]"}">#${escapeHtml(t)}</button>
+      `).join("");
 
-    document.getElementById('generate-cal-btn').addEventListener('click', () => {
-      const start = document.getElementById('cal-start-date').value;
-      const end = document.getElementById('cal-end-date').value;
-      if (!start || !end) return showToast('請選擇開始與結束日期');
-      const sDate = new Date(`${start}T00:00:00`);
-      const eDate = new Date(`${end}T00:00:00`);
-      if (eDate < sDate) return showToast('結束日期不可早於開始日期');
-      const diffDays = Math.round((eDate - sDate) / 86400000) + 1;
-      if (diffDays > 45) return showToast('單次期間請勿超過 45 天');
-
-      const prevMap = new Map((state.dateRange.days || []).map((d) => [d.iso, d]));
-      const nextDays = [];
-      for (let i = 0; i < diffDays; i++) {
-        const cur = new Date(sDate.getTime() + i * 86400000);
-        const iso = `${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, '0')}-${String(cur.getDate()).padStart(2, '0')}`;
-        nextDays.push(prevMap.get(iso) || { iso, excluded: false, excludedCount: 0 });
+      if (state.zoneTagFilter) {
+        matched = matched.filter(p => (p.tags || []).includes(state.zoneTagFilter));
       }
-      state.dateRange = { start, end, days: nextDays };
-      persistState();
-      renderDateCalendar();
-      showToast(`已產生 ${nextDays.length} 天的聚餐日曆`);
-    });
 
-    document.getElementById('import-cal-to-vote-btn').addEventListener('click', () => {
-      const available = (state.dateRange.days || []).filter((d) => !d.excluded);
-      if (!available.length) return showToast('目前沒有剩餘的可用日期');
-      const existing = new Set(state.polls.A.options.map((o) => o.label));
+      document.getElementById("zoneMatchedCount").textContent = matched.length;
+      const list = document.getElementById("zoneMatchedList");
+      if (flash) {
+        list.classList.remove("flash-highlight");
+        void list.offsetWidth;
+        list.classList.add("flash-highlight");
+      }
+      if (!matched.length) {
+        list.innerHTML = `<div class="card p-4 text-center text-xs text-[#787069]">此範圍暫無符合地點，可試著補充路名關鍵字！</div>`;
+        return;
+      }
+      list.innerHTML = matched.map(p => `
+        <div class="card p-3 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-sm font-bold text-[#2C2825] truncate">${escapeHtml(p.name)}</div>
+            <div class="text-[11px] text-[#787069] truncate">${escapeHtml(p.address || "")}</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <a href="${mapsUrl(p.name, p.address)}" target="_blank" rel="noopener" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#EBF0EC] text-[#4E6454]">地圖 ↗</a>
+            ${p.link ? `<a href="${escapeHtml(p.link)}" target="_blank" rel="noopener" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#F7ECE8] text-[#B86B56]">連結 ↗</a>` : ""}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function importZoneToVoteB() {
+      const matched = getMatchedZonePlaces();
+      if (!matched.length) return showToast("目前聚餐範圍沒有可代入的地點");
+      const existing = state.voteB.options.map(o => o.label);
       let added = 0;
-      available.forEach((d) => {
-        const label = formatDateLabel(d.iso);
-        if (!existing.has(label)) {
-          state.polls.A.options.push({ id: uid(), label, votes: 0, myVoted: false });
+      matched.forEach(p => {
+        if (!existing.includes(p.name)) {
+          state.voteB.options.push({
+            id: "ob_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+            label: p.name,
+            address: p.address || "",
+            link: p.link || ""
+          });
           added++;
         }
       });
-      setDateStage('vote');
-      showToast(added ? `已匯入 ${added} 個剩餘日期至投票` : '剩餘日期已在投票清單中');
-    });
-
-    function buildShareUrl(mode) {
-      const base = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(currentRoom)}&mode=${mode}`;
-      const payload = mode === 'calendar_a'
-        ? { type: 'calendar_a', dateRange: state.dateRange }
-        : { type: mode, poll: state.polls[mode === 'vote_a' ? 'A' : 'B'] };
-      const encoded = encodePayloadToHash(payload);
-      return encoded ? `${base}#data=${encoded}` : base;
+      saveState();
+      switchTab("voting");
+      showToast(added ? `已代入 ${added} 筆地點至 B 區` : "地點皆已在 B 區選項中");
     }
 
-    document.getElementById('copy-cal-link-a').addEventListener('click', () => {
-      copyText(buildShareUrl('calendar_a'), '已複製「僅排除日期」日曆連結');
-    });
-    document.getElementById('copy-link-a').addEventListener('click', () => {
-      copyText(buildShareUrl('vote_a'), '已複製 A 區「日期投票」連結（含最新選項）');
-    });
-    document.getElementById('copy-link-b').addEventListener('click', () => {
-      copyText(buildShareUrl('vote_b'), '已複製 B 區「地點投票」連結（含最新選項）');
-    });
+    // =====================================================
+    // TAB 3: VOTING (A & B)
+    // =====================================================
+    function isVoteExpiredOrClosed(part) {
+      const v = part === "A" ? state.voteA : state.voteB;
+      if (v.closed) return true;
+      if (v.deadline) {
+        const dl = new Date(v.deadline).getTime();
+        if (!isNaN(dl) && Date.now() >= dl) return true;
+      }
+      return false;
+    }
 
-    function renderPoll(part) {
-      const lower = part.toLowerCase();
-      const poll = state.polls[part];
-      const ended = isPollEnded(part);
-      const totalVotes = (poll.options || []).reduce((s, o) => s + (o.votes || 0), 0);
-      const maxVotes = poll.options.length ? Math.max(...poll.options.map((o) => o.votes || 0)) : 0;
+    function updateCalRange() {
+      state.voteA.start = document.getElementById("calStart").value;
+      state.voteA.end = document.getElementById("calEnd").value;
+      saveState();
+      renderVoting();
+    }
 
-      document.getElementById(`mode-${lower}`).value = poll.mode;
-      document.getElementById(`deadline-${lower}`).value = poll.deadline || '';
-      document.getElementById(`allow-add-${lower}`).checked = !!poll.allowAdd;
+    function updateVoteASettings() {
+      state.voteA.mode = document.getElementById("voteAMode").value;
+      state.voteA.deadline = document.getElementById("voteADeadline").value;
+      saveState();
+      renderVoting();
+    }
 
-      const closeBtn = document.getElementById(`toggle-close-${lower}`);
-      closeBtn.textContent = poll.closed ? '重新開放投票' : '結束投票並鎖定';
-      closeBtn.className = `px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition ${
-        poll.closed ? 'bg-sage-light border-sage text-sage' : 'bg-terracotta-light border-terracotta/60 text-terracotta-dark'
-      }`;
+    function updateVoteBSettings() {
+      state.voteB.mode = document.getElementById("voteBMode").value;
+      state.voteB.deadline = document.getElementById("voteBDeadline").value;
+      state.voteB.allowAdd = document.getElementById("voteBAllowAdd").checked;
+      saveState();
+      renderVoting();
+    }
 
-      document.getElementById(`closed-banner-${lower}`).classList.toggle('hidden', !ended);
-      document.getElementById(`add-option-wrap-${lower}`).classList.toggle('hidden', !poll.allowAdd || ended);
-      document.getElementById(`status-${lower}`).textContent = `${poll.mode === 'single' ? '一人一票' : '一人多票'} · 總票數 ${totalVotes} 票${ended ? ' · 已截止鎖定' : ''}`;
+    function toggleExcludeDate(iso) {
+      const arr = state.voteA.excluded;
+      const idx = arr.indexOf(iso);
+      if (idx === -1) arr.push(iso);
+      else arr.splice(idx, 1);
+      saveState();
+      renderVoting();
+    }
 
-      const listWrap = document.getElementById(`options-${lower}`);
-      if (!poll.options.length) {
-        listWrap.innerHTML = '<div class="text-center py-5 text-xs text-muted border border-dashed border-sand rounded-xl">尚無投票選項</div>';
-        return;
+    function getDateRangeList() {
+      if (!state.voteA.start || !state.voteA.end) return [];
+      const s = new Date(state.voteA.start + "T00:00:00");
+      const e = new Date(state.voteA.end + "T00:00:00");
+      if (s > e) return [];
+      const out = [];
+      let cur = new Date(s);
+      let guard = 0;
+      while (cur <= e && guard < 62) {
+        out.push(fmtDate(cur));
+        cur.setDate(cur.getDate() + 1);
+        guard++;
+      }
+      return out;
+    }
+
+    function importAvailableDatesToVoteA() {
+      const dates = getDateRangeList().filter(d => !state.voteA.excluded.includes(d));
+      if (!dates.length) return showToast("沒有剩餘可投票的日期");
+      state.voteA.options = dates.map(d => ({ id: "oa_" + d, label: shortDateLabel(d), rawDate: d }));
+      state.voteA.votes = {};
+      state.voteA.closed = false;
+      saveState();
+      renderVoting();
+      showToast(`已匯入 ${dates.length} 個日期至投票`);
+    }
+
+    function addVoteBOption() {
+      if (isVoteExpiredOrClosed("B")) return showToast("B 區投票已結束");
+      const label = document.getElementById("voteBNewName").value.trim();
+      const address = document.getElementById("voteBNewAddr").value.trim();
+      if (!label) return showToast("請輸入地點名稱");
+      state.voteB.options.push({
+        id: "ob_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
+        label, address, link: ""
+      });
+      document.getElementById("voteBNewName").value = "";
+      document.getElementById("voteBNewAddr").value = "";
+      saveState();
+      renderVoting();
+    }
+
+    function toggleVote(part, optId) {
+      if (isVoteExpiredOrClosed(part)) return showToast("投票已結束，無法再投票");
+      const v = part === "A" ? state.voteA : state.voteB;
+      v.votes = v.votes || {};
+      const myVotes = Array.isArray(v.votes[voterId]) ? [...v.votes[voterId]] : [];
+      if (v.mode === "single") {
+        v.votes[voterId] = myVotes.includes(optId) ? [] : [optId];
+      } else {
+        const idx = myVotes.indexOf(optId);
+        if (idx === -1) myVotes.push(optId);
+        else myVotes.splice(idx, 1);
+        v.votes[voterId] = myVotes;
+      }
+      saveState();
+      renderVoting();
+    }
+
+    function countVotes(part) {
+      const v = part === "A" ? state.voteA : state.voteB;
+      const counts = {};
+      (v.options || []).forEach(o => counts[o.id] = 0);
+      Object.values(v.votes || {}).forEach(arr => {
+        if (!Array.isArray(arr)) return;
+        arr.forEach(id => {
+          if (counts[id] !== undefined) counts[id]++;
+        });
+      });
+      return counts;
+    }
+
+    function getWinners(part) {
+      const v = part === "A" ? state.voteA : state.voteB;
+      const counts = countVotes(part);
+      let max = 0;
+      Object.values(counts).forEach(c => { if (c > max) max = c; });
+      if (max === 0) return [];
+      return (v.options || []).filter(o => counts[o.id] === max);
+    }
+
+    function toggleCloseVote(part) {
+      const v = part === "A" ? state.voteA : state.voteB;
+      v.closed = !v.closed;
+      saveState();
+      renderVoting();
+      showToast(v.closed ? `${part} 區已結束並鎖定投票` : `${part} 區已重新開放投票`);
+    }
+
+    function clearVote(part) {
+      if (!confirm(`確定要清空 ${part} 區投票選項與票數嗎？`)) return;
+      if (part === "A") {
+        state.voteA.options = [];
+        state.voteA.votes = {};
+        state.voteA.closed = false;
+      } else {
+        state.voteB.options = [];
+        state.voteB.votes = {};
+        state.voteB.closed = false;
+      }
+      saveState();
+      renderVoting();
+    }
+
+    function renderVoting() {
+      // Sync config inputs
+      document.getElementById("calStart").value = state.voteA.start || "";
+      document.getElementById("calEnd").value = state.voteA.end || "";
+      document.getElementById("voteAMode").value = state.voteA.mode || "multi";
+      document.getElementById("voteADeadline").value = state.voteA.deadline || "";
+      document.getElementById("voteBMode").value = state.voteB.mode || "single";
+      document.getElementById("voteBDeadline").value = state.voteB.deadline || "";
+      document.getElementById("voteBAllowAdd").checked = !!state.voteB.allowAdd;
+
+      // Render 7-column Calendar (Sun - Sat)
+      const dates = getDateRangeList();
+      document.getElementById("excludedCount").textContent = (state.voteA.excluded || []).length;
+      const calGrid = document.getElementById("calGrid");
+      if (!dates.length) {
+        calGrid.innerHTML = `<div class="col-span-7 text-center text-xs text-[#787069] py-3">請設定開始與結束日期</div>`;
+      } else {
+        const firstParts = dates[0].split("-");
+        const firstDayOfWeek = new Date(Number(firstParts[0]), Number(firstParts[1]) - 1, Number(firstParts[2])).getDay();
+        let html = "";
+        for (let i = 0; i < firstDayOfWeek; i++) {
+          html += `<div class="cal-cell empty"></div>`;
+        }
+        dates.forEach(iso => {
+          const isEx = state.voteA.excluded.includes(iso);
+          const dayNum = Number(iso.split("-")[2]);
+          const monthNum = Number(iso.split("-")[1]);
+          html += `
+            <button onclick="toggleExcludeDate('${iso}')" class="cal-cell ${isEx ? "excluded" : ""}">
+              <span class="text-[9px] text-[#787069] leading-none">${monthNum}/</span>
+              <span class="font-bold leading-tight">${dayNum}</span>
+            </button>
+          `;
+        });
+        calGrid.innerHTML = html;
       }
 
-      const barColor = part === 'A' ? 'bg-sage' : 'bg-terracotta';
-      listWrap.innerHTML = poll.options
-        .map((opt) => {
-          const pct = totalVotes > 0 ? Math.round(((opt.votes || 0) / totalVotes) * 100) : 0;
-          const isWinner = ended && maxVotes > 0 && (opt.votes || 0) === maxVotes;
-          const borderClass = isWinner
-            ? 'border-2 border-gold bg-gold-light/60 shadow-sm'
-            : opt.myVoted
-              ? (part === 'A' ? 'border-sage bg-paper' : 'border-terracotta-dark bg-paper')
-              : 'border-sand bg-paper';
+      // Render Part A Ballot
+      const lockedA = isVoteExpiredOrClosed("A");
+      const countsA = countVotes("A");
+      const winnersA = lockedA ? getWinners("A").map(w => w.id) : [];
+      const myVotesA = (state.voteA.votes && state.voteA.votes[voterId]) || [];
+      document.getElementById("voteAStatusBadge").textContent = lockedA ? "已截止" : "進行中";
+      document.getElementById("voteAStatusBadge").className = "text-[10px] px-2 py-0.5 rounded-full font-semibold shrink-0 " + (lockedA ? "bg-[#F7ECE8] text-[#B86B56]" : "bg-[#EBF0EC] text-[#4E6454]");
+      document.getElementById("closeVoteABtn").textContent = state.voteA.closed ? "重開投票" : "結束投票";
+      document.getElementById("voteADeadlineLabel").textContent = state.voteA.deadline ? `截止：${state.voteA.deadline.replace("T", " ")}` : "";
 
-          const mapBtn = part === 'B'
-            ? `<a href="${buildMapUrl(opt.label, opt.address)}" target="_blank" rel="noopener noreferrer" class="text-[10px] font-semibold text-sage bg-sage-light px-1.5 py-0.5 rounded shrink-0">地圖 ↗</a>`
-            : '';
-          const refBtn = part === 'B' && opt.link
-            ? `<a href="${escapeHtml(opt.link)}" target="_blank" rel="noopener noreferrer" class="text-[10px] font-semibold text-terracotta-dark bg-terracotta-light px-1.5 py-0.5 rounded shrink-0">參考 ↗</a>`
-            : '';
-
+      const optABox = document.getElementById("voteAOptions");
+      if (!state.voteA.options.length) {
+        optABox.innerHTML = `<div class="text-center text-xs text-[#787069] py-3">尚未匯入投票日期，請先於上方排除後按「匯入剩餘日期至投票」</div>`;
+      } else {
+        const totalA = Object.values(countsA).reduce((a, b) => a + b, 0) || 1;
+        optABox.innerHTML = state.voteA.options.map(o => {
+          const c = countsA[o.id] || 0;
+          const pct = Math.round((c / totalA) * 100);
+          const picked = myVotesA.includes(o.id);
+          const isWin = winnersA.includes(o.id);
           return `
-            <div class="relative rounded-xl border ${borderClass} overflow-hidden">
-              <div class="absolute inset-y-0 left-0 ${isWinner ? 'bg-gold opacity-20' : `${barColor} opacity-15`} transition-all" style="width:${pct}%"></div>
-              <div class="relative z-10 flex items-center justify-between gap-2 px-3 py-2.5">
-                <button type="button" ${ended ? 'disabled' : ''} data-vote-part="${part}" data-vote-id="${opt.id}" class="flex-1 text-left text-xs font-medium text-ink flex items-center gap-2 min-w-0 ${ended ? 'cursor-not-allowed' : ''}">
-                  <span class="w-4 h-4 rounded-full border flex items-center justify-center text-[10px] shrink-0 ${
-                    isWinner
-                      ? 'bg-gold border-gold text-white font-bold'
-                      : opt.myVoted
-                        ? (part === 'A' ? 'bg-sage border-sage text-white' : 'bg-terracotta-dark border-terracotta-dark text-white')
-                        : 'border-sand bg-paper'
-                  }">${isWinner ? '★' : (opt.myVoted ? '✓' : '')}</span>
-                  <span class="truncate font-semibold">${escapeHtml(opt.label)}</span>
-                  ${isWinner ? '<span class="text-[9px] bg-gold text-white px-1.5 py-0.5 rounded-full font-bold shrink-0">最高票勝出</span>' : ''}
-                </button>
-                <div class="flex items-center gap-1.5 shrink-0">
-                  ${refBtn}
-                  ${mapBtn}
-                  <span class="text-[11px] font-bold text-ink ml-0.5">${opt.votes || 0} 票</span>
-                  ${!ended ? `<button type="button" data-del-opt-part="${part}" data-del-opt-id="${opt.id}" class="text-muted hover:text-terracotta-dark text-xs px-1" data-hide-in-share="true">×</button>` : ''}
-                </div>
+            <button ${lockedA ? "disabled" : `onclick="toggleVote('A','${o.id}')"`} class="w-full text-left p-2.5 rounded-xl border transition ${isWin ? "winner-card" : (picked ? "border-[#6B8271] bg-[#EBF0EC]/60" : "border-[#E6DFD3] bg-white")} ${lockedA ? "cursor-default" : ""}">
+              <div class="flex items-center justify-between gap-2 text-xs font-semibold">
+                <span class="flex items-center gap-1.5">
+                  <span>${picked ? "☑" : "☐"}</span>
+                  <span>${escapeHtml(o.label)}</span>
+                  ${isWin ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-[#C29B48] text-white">勝出</span>` : ""}
+                </span>
+                <span class="text-[#5C554F]">${c} 票</span>
               </div>
-            </div>`;
-        })
-        .join('');
-
-      if (!ended) {
-        listWrap.querySelectorAll('[data-vote-id]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const id = btn.dataset.voteId;
-            const target = poll.options.find((o) => o.id === id);
-            if (!target) return;
-            if (poll.mode === 'single') {
-              poll.options.forEach((o) => {
-                if (o.id === id) {
-                  o.myVoted = !o.myVoted;
-                  o.votes = Math.max(0, (o.votes || 0) + (o.myVoted ? 1 : -1));
-                } else if (o.myVoted) {
-                  o.myVoted = false;
-                  o.votes = Math.max(0, (o.votes || 0) - 1);
-                }
-              });
-            } else {
-              target.myVoted = !target.myVoted;
-              target.votes = Math.max(0, (target.votes || 0) + (target.myVoted ? 1 : -1));
-            }
-            persistState();
-            renderPoll(part);
-          });
-        });
-
-        listWrap.querySelectorAll('[data-del-opt-id]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            poll.options = poll.options.filter((o) => o.id !== btn.dataset.delOptId);
-            persistState();
-            renderPoll(part);
-          });
-        });
-      }
-    }
-
-    ['A', 'B'].forEach((part) => {
-      const lower = part.toLowerCase();
-      document.getElementById(`mode-${lower}`).addEventListener('change', (e) => {
-        state.polls[part].mode = e.target.value;
-        persistState();
-        renderPoll(part);
-      });
-      document.getElementById(`deadline-${lower}`).addEventListener('change', (e) => {
-        state.polls[part].deadline = e.target.value;
-        persistState();
-        renderPoll(part);
-      });
-      document.getElementById(`allow-add-${lower}`).addEventListener('change', (e) => {
-        state.polls[part].allowAdd = e.target.checked;
-        persistState();
-        renderPoll(part);
-      });
-      document.getElementById(`toggle-close-${lower}`).addEventListener('click', () => {
-        state.polls[part].closed = !state.polls[part].closed;
-        persistState();
-        renderPoll(part);
-        showToast(state.polls[part].closed ? `已結束投票 ${part} 區並鎖定結果` : `已重新開放投票 ${part} 區`);
-      });
-      document.getElementById(`clear-vote-${lower}`).addEventListener('click', () => {
-        state.polls[part].options = [];
-        state.polls[part].closed = false;
-        persistState();
-        renderPoll(part);
-        showToast(`已清除投票 ${part} 區`);
-      });
-    });
-
-    document.getElementById('add-option-btn-a').addEventListener('click', () => {
-      if (isPollEnded('A')) return showToast('投票已結束');
-      const input = document.getElementById('new-option-a');
-      const val = input.value.trim();
-      if (!val) return;
-      state.polls.A.options.push({ id: uid(), label: val, votes: 0, myVoted: false });
-      input.value = '';
-      persistState();
-      renderPoll('A');
-    });
-
-    document.getElementById('add-option-btn-b').addEventListener('click', () => {
-      if (isPollEnded('B')) return showToast('投票已結束');
-      const input = document.getElementById('new-option-b');
-      const val = input.value.trim();
-      if (!val) return;
-      const address = document.getElementById('new-option-b-address').value.trim();
-      const link = normalizeUrl(document.getElementById('new-option-b-link').value);
-      state.polls.B.options.push({ id: uid(), label: val, address, link, votes: 0, myVoted: false });
-      input.value = '';
-      document.getElementById('new-option-b-address').value = '';
-      document.getElementById('new-option-b-link').value = '';
-      persistState();
-      renderPoll('B');
-    });
-
-    document.getElementById('reimport-from-scope-btn').addEventListener('click', () => {
-      importScopePlacesToPollB();
-      renderPoll('B');
-    });
-
-    document.getElementById('clear-all-votes-btn').addEventListener('click', () => {
-      state.polls.A.options = [];
-      state.polls.A.closed = false;
-      state.polls.B.options = [];
-      state.polls.B.closed = false;
-      persistState();
-      renderVotes();
-      showToast('已清除所有投票選項');
-    });
-
-    function renderVotes() {
-      setDateStage(state.dateStage || 'calendar');
-      renderPoll('A');
-      renderPoll('B');
-    }
-
-    // ==================== 截圖下載（專用乾淨固定寬度容器，徹底修正文字跑版） ====================
-    const captureModal = document.getElementById('capture-modal');
-    document.getElementById('open-capture-modal-btn').addEventListener('click', () => captureModal.classList.remove('hidden'));
-    document.getElementById('close-capture-modal-btn').addEventListener('click', () => captureModal.classList.add('hidden'));
-
-    function buildCleanPollRowsHtml(part) {
-      const poll = state.polls[part];
-      const opts = poll.options || [];
-      const total = opts.reduce((s, o) => s + (o.votes || 0), 0);
-      const maxVotes = opts.length ? Math.max(...opts.map((o) => o.votes || 0)) : 0;
-      const ended = isPollEnded(part);
-
-      if (!opts.length) {
-        return `<div style="text-align:center; padding:16px; border:1px dashed #E4DCD0; border-radius:12px; color:#857E75; font-size:12px;">尚無投票選項</div>`;
+              <div class="w-full h-1.5 bg-[#EFEAE1] rounded-full mt-1.5 overflow-hidden">
+                <div class="h-full ${isWin ? "bg-[#C29B48]" : "bg-[#6B8271]"}" style="width:${c ? pct : 0}%"></div>
+              </div>
+            </button>
+          `;
+        }).join("");
       }
 
-      return opts.map((o) => {
-        const pct = total > 0 ? Math.round(((o.votes || 0) / total) * 100) : 0;
-        const isWinner = maxVotes > 0 && (o.votes || 0) === maxVotes;
-        const border = isWinner && ended ? '2px solid #C49A45' : '1px solid #E4DCD0';
-        const bg = isWinner && ended ? '#FBF5E6' : '#FFFFFF';
-        const barBg = isWinner && ended ? '#EFE2BE' : (part === 'A' ? '#E4ECE2' : '#F6E2DA');
-        return `
-          <div style="border:${border}; background:${bg}; border-radius:12px; padding:10px 12px; margin-bottom:8px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
-              <span style="font-size:13px; font-weight:700; color:#2C2825;">${isWinner && ended ? '★ ' : ''}${escapeHtml(o.label)}</span>
-              <span style="font-size:12px; font-weight:700; color:#2C2825; white-space:nowrap;">${o.votes || 0} 票 (${pct}%)</span>
-            </div>
-            <div style="width:100%; height:6px; background:#F0EAE0; border-radius:99px; overflow:hidden;">
-              <div style="width:${pct}%; height:6px; background:${barBg === '#EFE2BE' ? '#C49A45' : (part === 'A' ? '#5C6E58' : '#C97D60')};"></div>
-            </div>
-          </div>`;
-      }).join('');
-    }
+      // Render Part B Ballot
+      const lockedB = isVoteExpiredOrClosed("B");
+      const countsB = countVotes("B");
+      const winnersB = lockedB ? getWinners("B").map(w => w.id) : [];
+      const myVotesB = (state.voteB.votes && state.voteB.votes[voterId]) || [];
+      document.getElementById("voteBStatusBadge").textContent = lockedB ? "已截止" : "進行中";
+      document.getElementById("voteBStatusBadge").className = "text-[10px] px-2 py-0.5 rounded-full font-semibold shrink-0 " + (lockedB ? "bg-[#F7ECE8] text-[#B86B56]" : "bg-[#EBF0EC] text-[#4E6454]");
+      document.getElementById("closeVoteBBtn").textContent = state.voteB.closed ? "重開投票" : "結束投票";
+      document.getElementById("voteBDeadlineLabel").textContent = state.voteB.deadline ? `截止：${state.voteB.deadline.replace("T", " ")}` : "";
+      document.getElementById("voteBAddBox").classList.toggle("hidden", lockedB || (viewMode === "vote_b" && !state.voteB.allowAdd));
 
-    function populateCleanCaptureStage(type) {
-      const stage = document.getElementById('clean-capture-stage');
-      const optsA = state.polls.A.options || [];
-      const maxA = optsA.length ? Math.max(...optsA.map((o) => o.votes || 0)) : 0;
-      const winnersA = maxA > 0 ? optsA.filter((o) => (o.votes || 0) === maxA) : [];
-      const winnerTitleA = winnersA.length ? winnersA.map((w) => w.label).join(' / ') : '尚未產生最高票';
-
-      let inner = '';
-      if (type === 'a') {
-        inner = `
-          <div style="background:#FFFFFF; border:1px solid #E4DCD0; border-radius:18px; padding:20px;">
-            <div style="font-size:10px; letter-spacing:2px; color:#857E75; text-transform:uppercase; margin-bottom:4px;">CARNET DE REPAS · PART A</div>
-            <div style="font-size:18px; font-weight:700; color:#2C2825; margin-bottom:14px; font-family:'Noto Serif TC', serif;">聚餐日期投票結果</div>
-            ${buildCleanPollRowsHtml('A')}
-          </div>`;
-      } else if (type === 'b') {
-        inner = `
-          <div style="background:#FFFFFF; border:1px solid #E4DCD0; border-radius:18px; padding:20px;">
-            <div style="font-size:10px; letter-spacing:2px; color:#857E75; text-transform:uppercase; margin-bottom:4px;">CARNET DE REPAS · PART B</div>
-            <div style="font-size:18px; font-weight:700; color:#2C2825; margin-bottom:14px; font-family:'Noto Serif TC', serif;">聚餐地點投票結果</div>
-            ${buildCleanPollRowsHtml('B')}
-          </div>`;
+      const optBBox = document.getElementById("voteBOptions");
+      if (!state.voteB.options.length) {
+        optBBox.innerHTML = `<div class="text-center text-xs text-[#787069] py-3">尚未新增地點選項，可點「從聚餐範圍代入」或手動新增</div>`;
       } else {
-        inner = `
-          <div style="background:#FFFFFF; border:1px solid #E4DCD0; border-radius:18px; padding:22px;">
-            <div style="text-align:center; border-bottom:1px dashed #DFD6C7; padding-bottom:14px; margin-bottom:16px;">
-              <div style="font-size:10px; letter-spacing:2.4px; color:#857E75; text-transform:uppercase; margin-bottom:6px;">CARNET DE REPAS · RÉSULTAT</div>
-              <div style="font-size:18px; font-weight:700; color:#5C6E58; font-family:'Noto Serif TC', serif; line-height:1.4;">聚餐日期結果：${escapeHtml(winnerTitleA)}</div>
-              <div style="font-size:11px; color:#857E75; margin-top:4px;">${winnersA.length ? `最高票 · 共 ${maxA} 票` : '請先至 A 區完成日期投票'}</div>
+        const totalB = Object.values(countsB).reduce((a, b) => a + b, 0) || 1;
+        optBBox.innerHTML = state.voteB.options.map(o => {
+          const c = countsB[o.id] || 0;
+          const pct = Math.round((c / totalB) * 100);
+          const picked = myVotesB.includes(o.id);
+          const isWin = winnersB.includes(o.id);
+          return `
+            <div class="p-2.5 rounded-xl border transition ${isWin ? "winner-card" : (picked ? "border-[#6B8271] bg-[#EBF0EC]/60" : "border-[#E6DFD3] bg-white")}">
+              <button ${lockedB ? "disabled" : `onclick="toggleVote('B','${o.id}')"`} class="w-full text-left ${lockedB ? "cursor-default" : ""}">
+                <div class="flex items-center justify-between gap-2 text-xs font-semibold">
+                  <span class="flex items-center gap-1.5 min-w-0">
+                    <span>${picked ? "☑" : "☐"}</span>
+                    <span class="truncate">${escapeHtml(o.label)}</span>
+                    ${isWin ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-[#C29B48] text-white shrink-0">勝出</span>` : ""}
+                  </span>
+                  <span class="text-[#5C554F] shrink-0">${c} 票</span>
+                </div>
+                <div class="w-full h-1.5 bg-[#EFEAE1] rounded-full mt-1.5 overflow-hidden">
+                  <div class="h-full ${isWin ? "bg-[#C29B48]" : "bg-[#6B8271]"}" style="width:${c ? pct : 0}%"></div>
+                </div>
+              </button>
+              <div class="flex items-center gap-1.5 mt-2">
+                <a href="${mapsUrl(o.label, o.address)}" target="_blank" rel="noopener" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#EBF0EC] text-[#4E6454]">地圖 ↗</a>
+                ${o.link ? `<a href="${escapeHtml(o.link)}" target="_blank" rel="noopener" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#F7ECE8] text-[#B86B56]">參考 ↗</a>` : ""}
+                ${o.address ? `<span class="text-[10px] text-[#787069] truncate">${escapeHtml(o.address)}</span>` : ""}
+              </div>
             </div>
-            <div style="font-size:10px; letter-spacing:1.8px; color:#A85F45; font-weight:700; margin-bottom:4px;">VOTE · PART B</div>
-            <div style="font-size:16px; font-weight:700; color:#2C2825; margin-bottom:12px; font-family:'Noto Serif TC', serif;">聚餐地點投票結果</div>
-            ${buildCleanPollRowsHtml('B')}
-            <div style="text-align:center; border-top:1px dashed #DFD6C7; padding-top:12px; margin-top:12px; font-size:10px; letter-spacing:2px; color:#857E75;">
-              ✦ BON APPÉTIT · 聚餐手帳 ✦
-            </div>
+          `;
+        }).join("");
+      }
+    }
+
+    function copyShareLink(mode) {
+      const u = new URL(window.location.href.split("#")[0]);
+      u.searchParams.set("room", currentRoom);
+      u.searchParams.set("mode", mode);
+      const payload = encodeStatePayload({
+        room: currentRoom,
+        voteA: state.voteA,
+        voteB: state.voteB
+      });
+      const finalUrl = `${u.toString()}#data=${payload}`;
+      const label = mode === "calendar_a" ? "已複製「日曆排除連結」" : (mode === "vote_a" ? "已複製「A 區日期投票連結」" : "已複製「B 區地點投票連結」");
+      copyText(finalUrl, label);
+    }
+
+    // Clean html2canvas screenshot export
+    async function exportScreenshot(type) {
+      const stage = document.getElementById("captureStage");
+      const countsA = countVotes("A");
+      const countsB = countVotes("B");
+      const winA = getWinners("A");
+      const winBIds = getWinners("B").map(x => x.id);
+      const winAIds = winA.map(x => x.id);
+
+      let html = `
+        <div style="font-family:'Noto Sans TC',sans-serif;color:#2C2825;line-height:1.5;">
+          <div style="border-bottom:2px solid #E6DFD3;padding-bottom:10px;margin-bottom:14px;">
+            <div style="font-size:20px;font-weight:700;letter-spacing:1px;">Carnet de Repas · 聚餐結果</div>
+            <div style="font-size:12px;color:#787069;margin-top:2px;">房號：${escapeHtml(currentRoom)}</div>
+      `;
+      if (type === "AB" && winA.length) {
+        html += `<div style="margin-top:8px;padding:6px 10px;background:#FAF3E0;border:1.5px solid #C29B48;border-radius:8px;font-size:13px;font-weight:700;color:#8C6B20;">★ 勝出日期：${winA.map(w => escapeHtml(w.label)).join("、")}</div>`;
+      }
+      html += `</div>`;
+
+      if (type === "A") {
+        html += `<div style="font-size:14px;font-weight:700;margin-bottom:8px;">A 區｜聚餐日期投票</div>`;
+        state.voteA.options.forEach(o => {
+          const isWin = winAIds.includes(o.id);
+          html += `<div style="padding:8px 10px;margin-bottom:6px;border-radius:8px;background:${isWin ? "#FAF3E0" : "#FFFFFF"};border:${isWin ? "2px solid #C29B48" : "1px solid #E6DFD3"};display:flex;justify-content:space-between;font-size:13px;">
+            <span>${escapeHtml(o.label)} ${isWin ? "★" : ""}</span><strong>${countsA[o.id] || 0} 票</strong>
           </div>`;
-      }
-      stage.innerHTML = inner;
-      return stage;
-    }
-
-    document.querySelectorAll('.capture-choice-btn').forEach((btn) => {
-      btn.addEventListener('click', async () => {
-        const type = btn.dataset.capture;
-        captureModal.classList.add('hidden');
-        if (typeof html2canvas === 'undefined') return showToast('截圖套件載入中，請稍後再試');
-
-        showToast('正在產生高畫質截圖...');
-        try {
-          if (document.fonts && document.fonts.ready) await document.fonts.ready;
-          const target = populateCleanCaptureStage(type);
-          const canvas = await html2canvas(target, { scale: 2, backgroundColor: '#FAF7F2', useCORS: true, logging: false });
-          const link = document.createElement('a');
-          link.download = `carnet-vote-${type.toUpperCase()}-${new Date().toISOString().slice(0, 10)}.png`;
-          link.href = canvas.toDataURL('image/png');
-          link.click();
-          showToast('截圖下載成功！');
-        } catch (err) {
-          console.error(err);
-          showToast('截圖產生失敗，請稍後再試');
-        }
-      });
-    });
-
-    // ==================== 房號同步與 JSON 備份彈窗 ====================
-    const roomModal = document.getElementById('room-modal');
-    document.getElementById('open-room-modal-btn').addEventListener('click', () => {
-      document.getElementById('room-input').value = currentRoom;
-      roomModal.classList.remove('hidden');
-    });
-    document.getElementById('close-room-modal-btn').addEventListener('click', () => roomModal.classList.add('hidden'));
-    document.getElementById('copy-room-link-btn').addEventListener('click', () => {
-      const targetRoom = document.getElementById('room-input').value.trim() || currentRoom;
-      copyText(`${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(targetRoom)}`, '已複製房號共享連結');
-    });
-    document.getElementById('switch-room-btn').addEventListener('click', () => {
-      const targetRoom = document.getElementById('room-input').value.trim() || 'default';
-      window.location.href = `${window.location.pathname}?room=${encodeURIComponent(targetRoom)}`;
-    });
-
-    document.getElementById('export-json-btn').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `carnet-${currentRoom}-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('已匯出 JSON 備份檔');
-    });
-
-    document.getElementById('import-json-input').addEventListener('change', (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(String(reader.result));
-          if (!parsed || !Array.isArray(parsed.places)) throw new Error('格式不符');
-          state = parsed;
-          persistState();
-          renderPlaces();
-          renderScopes();
-          renderVotes();
-          roomModal.classList.add('hidden');
-          showToast('已還原備份資料！');
-        } catch (err) {
-          showToast('備份檔格式錯誤');
-        }
-      };
-      reader.readAsText(file);
-      e.target.value = '';
-    });
-
-    // ==================== 初始化與獨立分享模式套用 ====================
-    updateFormStatusButtons();
-    renderFormTags();
-
-    if (shareMode === 'calendar_a' || shareMode === 'vote_a' || shareMode === 'vote_b') {
-      document.getElementById('mode-banner').classList.remove('hidden');
-      document.getElementById('bottom-nav').classList.add('hidden');
-      document.querySelectorAll('[data-hide-in-share="true"]').forEach((el) => el.classList.add('hidden'));
-      switchTab('vote');
-
-      if (shareMode === 'calendar_a') {
-        document.getElementById('mode-banner-text').textContent = '協作模式：僅排除不可前往日期';
-        document.getElementById('section-vote-b').classList.add('hidden');
-        setDateStage('calendar');
-      } else if (shareMode === 'vote_a') {
-        document.getElementById('mode-banner-text').textContent = '匿名投票：聚餐日期投票（A 區）';
-        document.getElementById('section-vote-b').classList.add('hidden');
-        setDateStage('vote');
+        });
       } else {
-        document.getElementById('mode-banner-text').textContent = '匿名投票：聚餐地點投票（B 區）';
-        document.getElementById('section-vote-a').classList.add('hidden');
-        renderPoll('B');
+        html += `<div style="font-size:14px;font-weight:700;margin-bottom:8px;">B 區｜聚餐地點投票</div>`;
+        state.voteB.options.forEach(o => {
+          const isWin = winBIds.includes(o.id);
+          html += `<div style="padding:8px 10px;margin-bottom:6px;border-radius:8px;background:${isWin ? "#FAF3E0" : "#FFFFFF"};border:${isWin ? "2px solid #C29B48" : "1px solid #E6DFD3"};display:flex;justify-content:space-between;font-size:13px;">
+            <span>${escapeHtml(o.label)} ${isWin ? "★" : ""}</span><strong>${countsB[o.id] || 0} 票</strong>
+          </div>`;
+        });
       }
+      html += `</div>`;
+      stage.innerHTML = html;
 
-      document.getElementById('exit-mode-btn').addEventListener('click', () => {
-        window.location.href = `${window.location.pathname}?room=${encodeURIComponent(currentRoom)}`;
-      });
-    } else {
-      switchTab('places');
+      if (document.fonts && document.fonts.ready) await document.fonts.ready;
+      const canvas = await html2canvas(stage, { scale: 2, backgroundColor: "#FAF7F2", useCORS: true });
+      const link = document.createElement("a");
+      link.download = `CarnetDeRepas_${type}_${currentRoom}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+      showToast("已下載高清截圖！");
     }
+
+    function renderAll() {
+      document.getElementById("roomLabel").textContent = "房號：" + currentRoom;
+      renderPlaces();
+      renderZones();
+      renderZoneResults();
+      renderVoting();
+    }
+
+    // Boot
+    (function init() {
+      // Load snapshot from #data= if present (ensures copied share links always show exact options)
+      if (window.location.hash && window.location.hash.includes("data=")) {
+        const rawB64 = window.location.hash.split("data=")[1];
+        const decoded = decodeStatePayload(rawB64);
+        if (decoded) {
+          if (decoded.room) currentRoom = decoded.room;
+          if (decoded.voteA) state.voteA = Object.assign(DEFAULT_STATE().voteA, decoded.voteA);
+          if (decoded.voteB) state.voteB = Object.assign(DEFAULT_STATE().voteB, decoded.voteB);
+        }
+      } else {
+        loadLocalState();
+      }
+      localStorage.setItem("carnet_room", currentRoom);
+      applyViewModeUI();
+      renderAll();
+      initFirebase();
+    })();
   </script>
 </body>
 </html>
