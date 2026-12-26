@@ -472,13 +472,16 @@
 
           <!-- Active Zone Alias Editor -->
           <div id="aliasBox" class="hidden mt-3 pt-3 border-t border-dashed border-[#E6DFD3]">
-            <div class="text-[11px] text-[#787069] mb-1.5">
-              目前選取：<strong id="activeZoneName" class="text-[#2C2825]"></strong>，自動比對關鍵字：
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <div class="text-[11px] text-[#787069] min-w-0 truncate">
+                目前選取：<strong id="activeZoneName" class="text-[#2C2825]"></strong>，自動比對關鍵字：
+              </div>
+              <button onclick="resetZoneAliasesToDefault()" class="text-[10px] text-[#787069] underline shrink-0">還原預設</button>
             </div>
             <div id="aliasChips" class="flex flex-wrap gap-1 mb-2 max-w-full overflow-hidden"></div>
             <div class="flex items-center gap-2 min-w-0">
-              <input id="aliasInput" onkeydown="if(event.key==='Enter')addZoneAlias()" type="text" class="input-field flex-1 min-w-0 py-1.5 text-xs" placeholder="補充此區路名或地標（例：莊敬路）" />
-              <button onclick="addZoneAlias()" class="btn-outline px-2.5 py-1.5 text-xs font-medium shrink-0 whitespace-nowrap">新增路名</button>
+              <input id="aliasInput" onkeydown="if(event.key==='Enter')addZoneAlias()" type="text" class="input-field flex-1 min-w-0 py-1.5 text-xs" placeholder="新增或編輯比對關鍵字（例：莊敬路）" />
+              <button onclick="addZoneAlias()" class="btn-outline px-2.5 py-1.5 text-xs font-medium shrink-0 whitespace-nowrap">新增關鍵字</button>
             </div>
           </div>
         </div>
@@ -698,7 +701,7 @@
     let ignoreNextRemote = false;
 
     const AREA_ALIASES = {
-      "桃園藝文特區": ["藝文", "中正路", "同德", "南平路", "新埔", "大興西路", "藝文一街", "藝文二街", "寶慶路", "庄敬路", "莊敬路"],
+      "桃園藝文特區": ["藝文", "藝文特區", "藝文一街", "藝文二街", "同德五街", "同德六街", "南平路", "中正路1"],
       "台北東區": ["忠孝敦化", "忠孝復興", "敦化南路", "忠孝東路四段", "延吉街", "光復南路", "大安路", "復興南路"],
       "信義區": ["信義", "市府", "松壽", "松仁", "松智", "忠孝東路五段", "永吉路", "吳興街", "莊敬路", "101"],
       "中山赤峰街": ["中山", "赤峰", "南京西路", "雙連", "林森北", "民生西路", "長安西路"],
@@ -752,6 +755,7 @@
         zones: ["桃園藝文特區"],
         activeZone: "桃園藝文特區",
         customAliases: {},
+        zoneAliasOverrides: {},
         zoneTagFilters: [],
         voteA: {
           start: fmtDate(today),
@@ -862,6 +866,7 @@
           state.places = normalizeArray(parsed.places);
           state.zones = normalizeArray(parsed.zones);
           state.customAliases = parsed.customAliases || {};
+          state.zoneAliasOverrides = parsed.zoneAliasOverrides || {};
           state.zoneTagFilters = Array.isArray(parsed.zoneTagFilters) ? parsed.zoneTagFilters : (parsed.zoneTagFilter ? [parsed.zoneTagFilter] : []);
           state.voteA.excluded = normalizeArray(state.voteA.excluded);
           state.voteA.options = normalizeArray(state.voteA.options);
@@ -908,6 +913,7 @@
           state.places = Array.isArray(val.places) ? val.places : [];
           state.zones = Array.isArray(val.zones) ? val.zones : [];
           state.customAliases = val.customAliases || {};
+          state.zoneAliasOverrides = val.zoneAliasOverrides || {};
           state.zoneTagFilters = Array.isArray(val.zoneTagFilters) ? val.zoneTagFilters : (val.zoneTagFilter ? [val.zoneTagFilter] : []);
           state.voteA.excluded = normalizeArray(state.voteA.excluded);
           state.voteA.options = normalizeArray(state.voteA.options);
@@ -1176,10 +1182,21 @@
     }
 
     // TAB 2: ZONES
+    function getEffectiveBuiltInAliases(zoneName) {
+      const dict = AREA_ALIASES[zoneName] || [];
+      const overrides = state.zoneAliasOverrides && state.zoneAliasOverrides[zoneName];
+      if (!overrides) return [...dict];
+      const removed = new Set(overrides.removed || []);
+      const renamed = overrides.renamed || {};
+      return dict
+        .filter(k => !removed.has(k))
+        .map(k => renamed[k] || k);
+    }
+
     function getZoneKeywords(zoneName) {
       if (!zoneName) return [];
       const base = [zoneName];
-      const dict = AREA_ALIASES[zoneName] || [];
+      const dict = getEffectiveBuiltInAliases(zoneName);
       const custom = (state.customAliases && state.customAliases[zoneName]) || [];
       return Array.from(new Set([...base, ...dict, ...custom]));
     }
@@ -1242,6 +1259,70 @@
       const z = state.zones[idx];
       if (z) removeZone(z);
     }
+    function ensureZoneOverride(z) {
+      state.zoneAliasOverrides = state.zoneAliasOverrides || {};
+      if (!state.zoneAliasOverrides[z]) {
+        state.zoneAliasOverrides[z] = { removed: [], renamed: {} };
+      }
+      return state.zoneAliasOverrides[z];
+    }
+
+    function removeBuiltInAlias(alias) {
+      const z = state.activeZone;
+      if (!z) return;
+      const ov = ensureZoneOverride(z);
+      if (!ov.removed.includes(alias)) ov.removed.push(alias);
+      saveState();
+      renderZones();
+      renderZoneResults(true);
+    }
+
+    function editBuiltInAlias(alias) {
+      const z = state.activeZone;
+      if (!z) return;
+      const next = prompt("修改自動比對關鍵字：", alias);
+      if (next === null) return;
+      const trimmed = next.trim();
+      const ov = ensureZoneOverride(z);
+      if (!trimmed) {
+        if (!ov.removed.includes(alias)) ov.removed.push(alias);
+      } else {
+        ov.renamed[alias] = trimmed;
+      }
+      saveState();
+      renderZones();
+      renderZoneResults(true);
+    }
+
+    function editCustomAlias(alias) {
+      const z = state.activeZone;
+      if (!z || !state.customAliases[z]) return;
+      const next = prompt("修改自訂關鍵字：", alias);
+      if (next === null) return;
+      const trimmed = next.trim();
+      const arr = state.customAliases[z];
+      const idx = arr.indexOf(alias);
+      if (idx === -1) return;
+      if (!trimmed) arr.splice(idx, 1);
+      else arr[idx] = trimmed;
+      state.customAliases[z] = Array.from(new Set(arr));
+      saveState();
+      renderZones();
+      renderZoneResults(true);
+    }
+
+    function resetZoneAliasesToDefault() {
+      const z = state.activeZone;
+      if (!z) return;
+      if (state.zoneAliasOverrides && state.zoneAliasOverrides[z]) {
+        delete state.zoneAliasOverrides[z];
+      }
+      saveState();
+      renderZones();
+      renderZoneResults(true);
+      showToast("已還原預設自動比對關鍵字");
+    }
+
     function removeZoneAlias(alias) {
       const z = state.activeZone;
       if (!z || !state.customAliases[z]) return;
@@ -1255,6 +1336,20 @@
       if (!z || !state.customAliases[z]) return;
       const alias = state.customAliases[z][idx];
       if (alias !== undefined) removeZoneAlias(alias);
+    }
+    let _builtInAliasList = [];
+    let _customAliasList = [];
+    function editBuiltInAliasByIndex(idx) {
+      const alias = _builtInAliasList[idx];
+      if (alias !== undefined) editBuiltInAlias(alias);
+    }
+    function removeBuiltInAliasByIndex(idx) {
+      const alias = _builtInAliasList[idx];
+      if (alias !== undefined) removeBuiltInAlias(alias);
+    }
+    function editCustomAliasByIndex(idx) {
+      const alias = _customAliasList[idx];
+      if (alias !== undefined) editCustomAlias(alias);
     }
     let _currentZoneTags = [];
     function setZoneTagFilter(tag) {
@@ -1302,11 +1397,13 @@
       }
       aliasBox.classList.remove("hidden");
       document.getElementById("activeZoneName").textContent = state.activeZone;
-      const builtIn = AREA_ALIASES[state.activeZone] || [];
+      const builtIn = getEffectiveBuiltInAliases(state.activeZone);
       const custom = state.customAliases[state.activeZone] || [];
+      _builtInAliasList = builtIn;
+      _customAliasList = custom;
       document.getElementById("aliasChips").innerHTML =
-        builtIn.map(a => `<span class="text-[10px] px-2 py-0.5 rounded bg-[#EBF0EC] text-[#4E6454]">${escapeHtml(a)}</span>`).join("") +
-        custom.map((a, i) => `<span class="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded bg-[#FAF3E0] text-[#9E7B2C]">${escapeHtml(a)}<button onclick="removeZoneAliasByIndex(${i})">×</button></span>`).join("");
+        builtIn.map((a, i) => `<span class="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded bg-[#EBF0EC] text-[#4E6454]"><button onclick="editBuiltInAliasByIndex(${i})" class="hover:underline" title="點擊修改">${escapeHtml(a)}</button><button onclick="removeBuiltInAliasByIndex(${i})" class="opacity-75 hover:opacity-100" title="移除">×</button></span>`).join("") +
+        custom.map((a, i) => `<span class="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded bg-[#FAF3E0] text-[#9E7B2C]"><button onclick="editCustomAliasByIndex(${i})" class="hover:underline" title="點擊修改">${escapeHtml(a)}</button><button onclick="removeZoneAliasByIndex(${i})" class="opacity-75 hover:opacity-100" title="移除">×</button></span>`).join("");
     }
 
     function getMatchedZonePlaces(includeTagFilter = false) {
