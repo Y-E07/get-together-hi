@@ -2,91 +2,214 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Carnet de Repas · 聚餐地圖手帳</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@500;600;700&family=Playfair+Display:ital,wght@0,600;1,500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500;1,600&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@500;600;700&family=Playfair+Display:ital,wght@0,600;1,500;1,600&display=swap" rel="stylesheet" />
   <style>
     :root {
       --paper: #FAF7F2;
+      --paper-warm: #F5EFE6;
       --paper-card: #FFFFFF;
       --ink: #2C2825;
       --ink-muted: #787069;
       --sage: #6B8271;
+      --sage-dark: #4E6454;
       --sage-light: #EBF0EC;
       --terracotta: #B86B56;
       --terracotta-light: #F7ECE8;
       --gold: #C29B48;
       --gold-light: #FAF3E0;
       --line: #E6DFD3;
+      --line-soft: #EFEAE1;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
-      background-color: #EFEAE1;
+      background-color: #EAE3D7;
       color: var(--ink);
       font-family: 'Noto Sans TC', sans-serif;
-      background-image: radial-gradient(#D9D0C1 0.8px, transparent 0.8px);
-      background-size: 18px 18px;
+      background-image:
+        radial-gradient(rgba(120, 112, 105, 0.14) 0.9px, transparent 0.9px),
+        linear-gradient(180deg, rgba(250, 247, 242, 0.65), rgba(232, 224, 211, 0.5));
+      background-size: 20px 20px, 100% 100%;
     }
     .font-serif-title {
-      font-family: 'Playfair Display', 'Noto Serif TC', serif;
+      font-family: 'Cormorant Garamond', 'Playfair Display', 'Noto Serif TC', serif;
     }
     .notebook-shell {
       max-width: 480px;
       margin: 0 auto;
       min-height: 100vh;
       background-color: var(--paper);
-      box-shadow: 0 0 32px rgba(44, 40, 37, 0.08);
+      background-image:
+        linear-gradient(to right, rgba(184, 107, 86, 0.16) 0, rgba(184, 107, 86, 0.16) 1px, transparent 1px),
+        repeating-linear-gradient(
+          to bottom,
+          transparent 0,
+          transparent 31px,
+          rgba(230, 223, 211, 0.34) 31px,
+          rgba(230, 223, 211, 0.34) 32px
+        );
+      background-size: 100% 100%, 100% 32px;
+      background-position: 24px 0, 0 0;
+      box-shadow:
+        0 0 0 1px rgba(184, 169, 146, 0.35),
+        0 18px 48px rgba(44, 40, 37, 0.14);
       position: relative;
       overflow-x: hidden;
     }
+    /* Notebook spiral / binding holes along left margin */
+    .notebook-shell::before {
+      content: "";
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: max(0px, calc(50% - 240px));
+      width: 14px;
+      background-image: radial-gradient(circle at 7px 16px, #D6CEC0 3.3px, rgba(44, 40, 37, 0.12) 3.7px, transparent 4.4px);
+      background-size: 14px 36px;
+      pointer-events: none;
+      z-index: 25;
+      opacity: 0.78;
+    }
+
+    /* Header French notebook aesthetics */
+    .header-frame {
+      background:
+        linear-gradient(180deg, rgba(250, 247, 242, 0.98) 0%, rgba(247, 242, 234, 0.95) 100%);
+      border-bottom: 1px solid var(--line);
+      box-shadow: 0 6px 20px rgba(44, 40, 37, 0.04);
+    }
+    .header-ribbon {
+      height: 4px;
+      background: repeating-linear-gradient(
+        90deg,
+        var(--sage) 0 28px,
+        var(--gold) 28px 44px,
+        var(--terracotta) 44px 66px,
+        var(--paper-warm) 66px 76px
+      );
+      opacity: 0.85;
+    }
+    .stamp-badge {
+      border: 1.5px dashed rgba(184, 107, 86, 0.65);
+      color: var(--terracotta);
+      background: rgba(247, 236, 232, 0.55);
+      transform: rotate(5deg);
+      font-family: 'Playfair Display', serif;
+      box-shadow: inset 0 0 0 1px rgba(184, 107, 86, 0.12);
+    }
+    .postmark-ring {
+      border: 1px dashed rgba(120, 112, 105, 0.35);
+      color: rgba(120, 112, 105, 0.65);
+      transform: rotate(-8deg);
+    }
+
+    /* Washi tape variants */
     .washi-tape {
       position: relative;
+      overflow: visible !important;
     }
     .washi-tape::before {
       content: "";
       position: absolute;
-      top: -10px;
+      top: -11px;
       left: 50%;
-      transform: translateX(-50%) rotate(-1.5deg);
-      width: 76px;
-      height: 18px;
-      background: rgba(194, 155, 72, 0.28);
-      border-left: 2px dashed rgba(194, 155, 72, 0.45);
-      border-right: 2px dashed rgba(194, 155, 72, 0.45);
+      transform: translateX(-50%) rotate(-1.8deg);
+      width: 86px;
+      height: 20px;
+      background:
+        repeating-linear-gradient(
+          -45deg,
+          rgba(194, 155, 72, 0.34) 0 6px,
+          rgba(235, 213, 164, 0.42) 6px 12px
+        );
+      border-left: 2px dotted rgba(255, 255, 255, 0.75);
+      border-right: 2px dotted rgba(255, 255, 255, 0.75);
+      box-shadow: 0 2px 4px rgba(44, 40, 37, 0.08);
       pointer-events: none;
+      z-index: 5;
     }
-    .stamp-badge {
-      border: 1.5px dashed rgba(184, 107, 86, 0.55);
-      color: var(--terracotta);
-      transform: rotate(6deg);
-      font-family: 'Playfair Display', serif;
+    .washi-sage::before {
+      transform: translateX(-50%) rotate(1.6deg);
+      background:
+        repeating-linear-gradient(
+          45deg,
+          rgba(107, 130, 113, 0.32) 0 6px,
+          rgba(213, 226, 216, 0.48) 6px 12px
+        );
     }
+    .washi-terracotta::before {
+      transform: translateX(-50%) rotate(-2.2deg);
+      background:
+        repeating-linear-gradient(
+          -45deg,
+          rgba(184, 107, 86, 0.28) 0 6px,
+          rgba(247, 236, 232, 0.65) 6px 12px
+        );
+    }
+
+    /* Corner decorative marks on cards */
     .card {
       background: var(--paper-card);
       border: 1px solid var(--line);
-      border-radius: 16px;
-      box-shadow: 0 2px 10px rgba(44, 40, 37, 0.03);
+      border-radius: 18px;
+      box-shadow:
+        0 3px 12px rgba(44, 40, 37, 0.045),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
       width: 100%;
       overflow: hidden;
+      position: relative;
     }
+    .card-corner-flourish::after {
+      content: "✦";
+      position: absolute;
+      right: 12px;
+      bottom: 8px;
+      font-size: 10px;
+      color: rgba(194, 155, 72, 0.48);
+      pointer-events: none;
+    }
+    .place-card {
+      border-left: 3.5px solid var(--sage);
+    }
+    .place-card.is-recommended {
+      border-left-color: var(--gold);
+      background: linear-gradient(180deg, #FFFFFF 0%, #FFFDF8 100%);
+    }
+
+    /* Bookmark index pill */
+    .bookmark-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      border: 1px solid rgba(230, 223, 211, 0.85);
+    }
+
     .btn-primary {
-      background-color: var(--sage);
+      background: linear-gradient(180deg, #748C7A 0%, var(--sage) 100%);
       color: #fff;
       border-radius: 12px;
+      box-shadow: 0 3px 10px rgba(107, 130, 113, 0.25);
       transition: opacity 0.15s ease, transform 0.1s ease;
     }
     .btn-primary:active { transform: scale(0.98); }
-    .btn-primary:disabled { background-color: #B9C2BB; cursor: not-allowed; }
+    .btn-primary:disabled { background: #B9C2BB; box-shadow: none; cursor: not-allowed; }
     .btn-outline {
       background-color: #fff;
       color: var(--ink);
       border: 1px solid var(--line);
       border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(44, 40, 37, 0.03);
     }
     .btn-outline:active { background-color: #F4EFE7; }
     .input-field {
@@ -99,9 +222,13 @@
       font-size: 14px;
       color: var(--ink);
       outline: none;
-      transition: border-color 0.15s ease;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
-    .input-field:focus { border-color: var(--sage); background-color: #fff; }
+    .input-field:focus {
+      border-color: var(--sage);
+      background-color: #fff;
+      box-shadow: 0 0 0 3px rgba(107, 130, 113, 0.12);
+    }
     .tab-btn {
       display: flex;
       flex-direction: column;
@@ -109,20 +236,32 @@
       justify-content: center;
       gap: 3px;
       padding: 8px 4px;
-      border-radius: 12px;
+      border-radius: 14px;
       color: var(--ink-muted);
       font-size: 12px;
       font-weight: 500;
       transition: all 0.15s ease;
+      position: relative;
     }
     .tab-btn.active {
       background-color: var(--sage-light);
-      color: var(--sage);
+      color: var(--sage-dark);
       font-weight: 700;
+      box-shadow: inset 0 0 0 1px rgba(107, 130, 113, 0.22);
+    }
+    .tab-btn.active::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      width: 18px;
+      height: 2.5px;
+      border-radius: 999px;
+      background: var(--gold);
     }
     .winner-card {
       border: 2px solid var(--gold) !important;
-      background-color: var(--gold-light) !important;
+      background: linear-gradient(180deg, #FFFDF7 0%, var(--gold-light) 100%) !important;
+      box-shadow: 0 4px 14px rgba(194, 155, 72, 0.18) !important;
     }
     .cal-cell {
       aspect-ratio: 1 / 1;
@@ -137,7 +276,9 @@
       cursor: pointer;
       user-select: none;
       position: relative;
+      transition: transform 0.1s ease, border-color 0.15s ease;
     }
+    .cal-cell:hover:not(.empty) { border-color: var(--sage); }
     .cal-cell.excluded {
       background-color: var(--terracotta-light);
       border-color: var(--terracotta);
@@ -173,34 +314,46 @@
 </head>
 <body>
   <div class="notebook-shell pb-24">
+    <!-- Decorative Top Ribbon -->
+    <div class="header-ribbon"></div>
+
     <!-- Header -->
-    <header class="px-5 pt-5 pb-3 border-b border-[#E6DFD3] bg-[#FAF7F2]/95 sticky top-0 z-30 backdrop-blur-sm">
+    <header class="header-frame px-5 pt-4 pb-3 sticky top-0 z-30 backdrop-blur-sm">
       <div class="flex items-start justify-between gap-2">
         <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <h1 class="font-serif-title text-xl font-semibold tracking-wide text-[#2C2825] truncate">Carnet de Repas</h1>
-            <span class="stamp-badge text-[10px] px-1.5 py-0.5 rounded uppercase tracking-widest shrink-0">2026</span>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="font-serif-title text-2xl font-bold italic tracking-wide text-[#2C2825] truncate">Carnet de Repas</h1>
+            <span class="stamp-badge text-[10px] px-2 py-0.5 rounded uppercase tracking-widest shrink-0">PARIS · 2026</span>
+            <span class="postmark-ring hidden sm:inline-flex items-center justify-center w-6 h-6 rounded-full text-[9px] font-serif-title shrink-0">✦</span>
           </div>
-          <p class="text-xs text-[#787069] mt-0.5">法式手帳風・聚餐地圖與投票協作</p>
+          <div class="flex items-center gap-1.5 mt-0.5">
+            <svg class="w-3.5 h-3.5 text-[#6B8271] shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3L4 9v12h5v-7h6v7h5V9l-8-6z"/></svg>
+            <p class="text-xs text-[#787069] truncate">法式手帳風・聚餐地圖與投票協作</p>
+          </div>
         </div>
-        <button id="roomBtn" onclick="openRoomModal()" class="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#D9D0C1] bg-white text-xs font-medium text-[#2C2825] shadow-sm">
+        <button id="roomBtn" onclick="openRoomModal()" class="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#D9D0C1] bg-white text-xs font-medium text-[#2C2825] shadow-sm hover:border-[#6B8271] transition">
           <span id="syncDot" class="w-2 h-2 rounded-full bg-[#C29B48]"></span>
           <span id="roomLabel" class="max-w-[92px] truncate">房號：default</span>
         </button>
       </div>
-      <div id="modeBanner" class="hidden mt-2.5 px-3 py-1.5 rounded-lg bg-[#EBF0EC] text-[#4E6454] text-xs font-medium flex items-center justify-between">
+      <div id="modeBanner" class="hidden mt-2.5 px-3 py-1.5 rounded-xl bg-[#EBF0EC] border border-[#CFE0D4] text-[#4E6454] text-xs font-medium flex items-center justify-between">
         <span id="modeBannerText"></span>
         <button onclick="exitSpecialMode()" class="underline text-[11px] shrink-0 ml-2">回到完整手帳</button>
       </div>
     </header>
 
     <!-- Main Content -->
-    <main class="px-4 pt-4 space-y-4">
+    <main class="px-4 pt-4 space-y-5">
       <!-- TAB 1: PLACES -->
       <section id="tab-places" class="space-y-4">
-        <div class="card washi-tape p-4 mt-2">
-          <div class="flex items-center justify-between mb-3">
-            <h2 id="placeFormTitle" class="text-sm font-bold text-[#2C2825]">新增聚餐地點</h2>
+        <div class="card washi-tape p-4 mt-3">
+          <div class="flex items-center justify-between mb-3 pb-2 border-b border-dashed border-[#E6DFD3]">
+            <div class="flex items-center gap-2">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#EBF0EC] text-[#4E6454]">
+                <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/></svg>
+              </span>
+              <h2 id="placeFormTitle" class="text-sm font-bold text-[#2C2825]">新增聚餐地點</h2>
+            </div>
             <button id="cancelEditBtn" onclick="resetPlaceForm()" class="hidden text-xs text-[#B86B56] underline">取消修改</button>
           </div>
           <div class="space-y-2.5">
@@ -213,11 +366,11 @@
               <p class="text-[11px] text-[#787069] mt-1">系統會依店名與備註自動偵測：早午餐、咖啡、火鍋、燒肉、餐酒館、義式、日式、泰式、甜點、素食、好停車等。</p>
             </div>
             <div class="flex items-center gap-4 text-xs pt-0.5">
-              <label class="flex items-center gap-1.5 cursor-pointer">
+              <label class="flex items-center gap-1.5 cursor-pointer bg-[#FCFBF8] px-2.5 py-1 rounded-lg border border-[#E6DFD3]">
                 <input id="placeVisited" type="checkbox" class="accent-[#6B8271] w-4 h-4" />
                 <span>去過</span>
               </label>
-              <label class="flex items-center gap-1.5 cursor-pointer">
+              <label class="flex items-center gap-1.5 cursor-pointer bg-[#FCFBF8] px-2.5 py-1 rounded-lg border border-[#E6DFD3]">
                 <input id="placeRecommended" type="checkbox" class="accent-[#C29B48] w-4 h-4" />
                 <span>推薦</span>
               </label>
@@ -227,7 +380,10 @@
         </div>
 
         <div class="flex items-center justify-between px-1">
-          <h3 class="text-sm font-bold text-[#2C2825]">已收藏地點（<span id="placesCount">0</span>）</h3>
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-[#B86B56]"></span>
+            <h3 class="text-sm font-bold text-[#2C2825]">已收藏地點（<span id="placesCount">0</span>）</h3>
+          </div>
           <input id="placeSearch" oninput="renderPlaces()" type="text" class="text-xs border border-[#E6DFD3] bg-white rounded-full px-3 py-1 w-40 outline-none focus:border-[#6B8271]" placeholder="搜尋店名/地址/標籤" />
         </div>
         <div id="placesList" class="space-y-2.5"></div>
@@ -235,9 +391,14 @@
 
       <!-- TAB 2: ZONES -->
       <section id="tab-zones" class="hidden space-y-4">
-        <div class="card washi-tape p-4 mt-2">
-          <div class="flex items-center justify-between mb-2">
-            <h2 class="text-sm font-bold text-[#2C2825]">設定聚餐目標範圍（最多 10 個）</h2>
+        <div class="card washi-tape washi-sage p-4 mt-3">
+          <div class="flex items-center justify-between mb-2 pb-2 border-b border-dashed border-[#E6DFD3]">
+            <div class="flex items-center gap-2">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#FAF3E0] text-[#9E7B2C]">
+                <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71z"/></svg>
+              </span>
+              <h2 class="text-sm font-bold text-[#2C2825]">設定聚餐目標範圍（最多 10 個）</h2>
+            </div>
             <button onclick="clearAllZones()" class="text-[11px] text-[#B86B56] underline shrink-0">清空</button>
           </div>
           <p class="text-[11px] text-[#787069] mb-2.5">內建台灣主要商圈路名對照（如輸入「桃園藝文特區」自動對應中正路、同德、南平路等），下方清單即時連動。</p>
@@ -275,19 +436,22 @@
       </section>
 
       <!-- TAB 3: VOTING -->
-      <section id="tab-voting" class="hidden space-y-4">
+      <section id="tab-voting" class="hidden space-y-5">
         <!-- PART A: DATE VOTING -->
-        <div id="voteASection" class="card washi-tape p-4 mt-2 space-y-3">
-          <div class="flex items-start justify-between gap-2">
+        <div id="voteASection" class="card washi-tape washi-terracotta p-4 mt-3 space-y-3">
+          <div class="flex items-start justify-between gap-2 pb-2 border-b border-dashed border-[#E6DFD3]">
             <div>
-              <h2 class="text-sm font-bold text-[#2C2825]">A 區｜聚餐日期決定</h2>
-              <p class="text-[11px] text-[#787069]">兩階段：先排除不可前往日期，再正式投票</p>
+              <div class="flex items-center gap-1.5">
+                <span class="bookmark-tag bg-[#F7ECE8] text-[#B86B56]">CHAPITRE A</span>
+                <h2 class="text-sm font-bold text-[#2C2825]">聚餐日期決定</h2>
+              </div>
+              <p class="text-[11px] text-[#787069] mt-0.5">兩階段：先排除不可前往日期，再正式投票</p>
             </div>
-            <span id="voteAStatusBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-[#EBF0EC] text-[#4E6454] font-semibold shrink-0">進行中</span>
+            <span id="voteAStatusBadge" class="text-[10px] px-2.5 py-0.5 rounded-full bg-[#EBF0EC] text-[#4E6454] font-semibold shrink-0">進行中</span>
           </div>
 
           <!-- Date range config (hidden in calendar_a / vote_a guest modes) -->
-          <div id="voteAConfig" class="space-y-2.5 pt-1 border-t border-dashed border-[#E6DFD3]">
+          <div id="voteAConfig" class="space-y-2.5 pt-1">
             <div class="grid grid-cols-2 gap-2">
               <div class="min-w-0">
                 <label class="text-[11px] text-[#787069] block mb-1">開始日期</label>
@@ -314,12 +478,12 @@
           </div>
 
           <!-- Stage 1: 7-column Calendar (Sun - Sat) -->
-          <div id="voteACalendarBlock" class="space-y-2">
+          <div id="voteACalendarBlock" class="space-y-2 bg-[#FCFBF8] p-3 rounded-2xl border border-[#EFEAE1]">
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold text-[#2C2825]">階段 1：點選劃掉「不可前往」日期</span>
               <span class="text-[11px] text-[#787069]">已排除 <span id="excludedCount">0</span> 天</span>
             </div>
-            <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-[#787069] pb-1">
+            <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-[#787069] pb-1 border-b border-[#EFEAE1]">
               <div class="text-[#B86B56]">日</div>
               <div>一</div>
               <div>二</div>
@@ -356,16 +520,19 @@
         </div>
 
         <!-- PART B: PLACE VOTING -->
-        <div id="voteBSection" class="card washi-tape p-4 space-y-3">
-          <div class="flex items-start justify-between gap-2">
+        <div id="voteBSection" class="card washi-tape washi-sage p-4 space-y-3">
+          <div class="flex items-start justify-between gap-2 pb-2 border-b border-dashed border-[#E6DFD3]">
             <div>
-              <h2 class="text-sm font-bold text-[#2C2825]">B 區｜聚餐地點投票</h2>
-              <p class="text-[11px] text-[#787069]">每個選項皆可直接開啟地圖查看位置</p>
+              <div class="flex items-center gap-1.5">
+                <span class="bookmark-tag bg-[#EBF0EC] text-[#4E6454]">CHAPITRE B</span>
+                <h2 class="text-sm font-bold text-[#2C2825]">聚餐地點投票</h2>
+              </div>
+              <p class="text-[11px] text-[#787069] mt-0.5">每個選項皆可直接開啟地圖查看位置</p>
             </div>
-            <span id="voteBStatusBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-[#EBF0EC] text-[#4E6454] font-semibold shrink-0">進行中</span>
+            <span id="voteBStatusBadge" class="text-[10px] px-2.5 py-0.5 rounded-full bg-[#EBF0EC] text-[#4E6454] font-semibold shrink-0">進行中</span>
           </div>
 
-          <div id="voteBConfig" class="space-y-2.5 pt-1 border-t border-dashed border-[#E6DFD3]">
+          <div id="voteBConfig" class="space-y-2.5 pt-1">
             <button onclick="importZoneToVoteB()" class="w-full py-2 rounded-xl bg-[#EBF0EC] text-[#4E6454] border border-[#CFE0D4] text-xs font-semibold">
               從「聚餐範圍」代入地點選項
             </button>
@@ -416,7 +583,7 @@
     </main>
 
     <!-- Bottom Tab Navigation -->
-    <nav id="bottomNav" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-[#FAF7F2]/95 backdrop-blur-md border-t border-[#E6DFD3] px-3 py-1.5 grid grid-cols-3 gap-1 z-30">
+    <nav id="bottomNav" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-[#FAF7F2]/95 backdrop-blur-md border-t border-[#E6DFD3] px-3 py-1.5 grid grid-cols-3 gap-1 z-30 shadow-[0_-6px_20px_rgba(44,40,37,0.05)]">
       <button onclick="switchTab('places')" data-tab="places" class="tab-btn active">
         <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 110-5 2.5 2.5 0 010 5z"/></svg>
         <span>聚餐地點</span>
@@ -552,13 +719,11 @@
     let editingPlaceId = null;
     let urlParams = new URLSearchParams(window.location.search);
     let currentRoom = (urlParams.get("room") || localStorage.getItem("carnet_room") || "default").trim();
-    let viewMode = urlParams.get("mode") || "full"; // full | calendar_a | vote_a | vote_b
+    let viewMode = urlParams.get("mode") || "full";
 
-    // Local voter ID (so single-vote / toggle works cleanly per device)
     const voterId = localStorage.getItem("carnet_voter_id") || ("v_" + Math.random().toString(36).slice(2, 10));
     localStorage.setItem("carnet_voter_id", voterId);
 
-    // Helpers
     function fmtDate(d) {
       const y = d.getFullYear();
       const m = String(d.getMonth() + 1).padStart(2, "0");
@@ -590,7 +755,6 @@
         .replace(/"/g, "&quot;");
     }
 
-    // URL-safe Base64 encode/decode for #data=
     function encodeStatePayload(obj) {
       try {
         const json = JSON.stringify(obj);
@@ -611,20 +775,20 @@
       } catch (e) { return null; }
     }
 
-    // Local storage & Firebase sync
     function storageKey() { return `carnet_state_${currentRoom}`; }
+    let pendingSyncCount = 0;
     function saveState() {
-      try {
-        localStorage.setItem(storageKey(), JSON.stringify(state));
-      } catch (e) {}
+      try { localStorage.setItem(storageKey(), JSON.stringify(state)); } catch (e) {}
       if (isFirebaseReady && dbRef) {
-        ignoreNextRemote = true;
+        pendingSyncCount++;
         dbRef.set(state).then(() => {
           setSyncIndicator(true, `已即時同步（房號：${currentRoom}）`);
         }).catch(() => {
           setSyncIndicator(false, "Firebase 寫入受阻，請確認 Rules 已設為 true");
         }).finally(() => {
-          setTimeout(() => { ignoreNextRemote = false; }, 350);
+          setTimeout(() => {
+            pendingSyncCount = Math.max(0, pendingSyncCount - 1);
+          }, 250);
         });
       }
     }
@@ -670,9 +834,9 @@
       const safeRoom = currentRoom.replace(/[.#$[\]/]/g, "_") || "default";
       dbRef = db.ref("rooms/" + safeRoom);
       dbRef.on("value", snapshot => {
-        if (ignoreNextRemote) return;
+        if (pendingSyncCount > 0) return;
         const val = snapshot.val();
-        if (val) {
+        if (val && typeof val === "object") {
           state = Object.assign(DEFAULT_STATE(), val);
           state.voteA = Object.assign(DEFAULT_STATE().voteA, val.voteA || {});
           state.voteB = Object.assign(DEFAULT_STATE().voteB, val.voteB || {});
@@ -693,7 +857,6 @@
       });
     }
 
-    // Room modal
     function openRoomModal() {
       document.getElementById("roomInput").value = currentRoom;
       document.getElementById("roomModal").classList.remove("hidden");
@@ -739,7 +902,6 @@
       showToast(msg);
     }
 
-    // Navigation & Special View Modes
     function switchTab(name) {
       ["places", "zones", "voting"].forEach(t => {
         document.getElementById("tab-" + t).classList.toggle("hidden", t !== name);
@@ -818,9 +980,7 @@
       renderVoting();
     }
 
-    // =====================================================
     // TAB 1: PLACES
-    // =====================================================
     function detectTags(text) {
       const lower = (text || "").toLowerCase();
       const found = [];
@@ -913,7 +1073,7 @@
         return;
       }
       box.innerHTML = filtered.map(p => `
-        <div class="card p-3.5 space-y-2">
+        <div class="card place-card card-corner-flourish ${p.recommended ? "is-recommended" : ""} p-3.5 space-y-2">
           <div class="flex items-start justify-between gap-2">
             <div class="min-w-0">
               <div class="font-bold text-sm text-[#2C2825] break-words">${escapeHtml(p.name)}</div>
@@ -928,23 +1088,21 @@
               </button>
             </div>
           </div>
-          ${p.note ? `<p class="text-xs text-[#5C554F] bg-[#FCFBF8] px-2.5 py-1.5 rounded-lg border border-[#EFEAE1]">${escapeHtml(p.note)}</p>` : ""}
+          ${p.note ? `<p class="text-xs text-[#5C554F] bg-[#FCFBF8] px-2.5 py-1.5 rounded-lg border-l-2 border-[#C29B48]/70">${escapeHtml(p.note)}</p>` : ""}
           <div class="flex flex-wrap gap-1.5">
-            ${p.recommended ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-[#FAF3E0] text-[#9E7B2C] font-semibold">★ 推薦</span>` : ""}
-            ${p.visited ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-[#EBF0EC] text-[#4E6454] font-semibold">✓ 去過</span>` : ""}
-            ${(p.tags || []).map(t => `<span class="text-[10px] px-2 py-0.5 rounded-full bg-[#F3EEE6] text-[#5C554F]">#${escapeHtml(t)}</span>`).join("")}
+            ${p.recommended ? `<span class="bookmark-tag bg-[#FAF3E0] text-[#9E7B2C]">★ 推薦</span>` : ""}
+            ${p.visited ? `<span class="bookmark-tag bg-[#EBF0EC] text-[#4E6454]">✓ 去過</span>` : ""}
+            ${(p.tags || []).map(t => `<span class="bookmark-tag bg-[#F3EEE6] text-[#5C554F]">#${escapeHtml(t)}</span>`).join("")}
           </div>
           <div class="flex items-center gap-2 pt-1">
             <a href="${mapsUrl(p.name, p.address)}" target="_blank" rel="noopener" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#EBF0EC] text-[#4E6454]">地圖搜尋 ↗</a>
-            ${p.link ? `<a href="${escapeHtml(p.link)}" target="_blank" rel="noopener" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#F7ECE8] text-[#B86B56]">參考連結 ↗</a>` : ""}
+            ${safeExternalUrl(p.link) ? `<a href="${escapeHtml(safeExternalUrl(p.link))}" target="_blank" rel="noopener" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#F7ECE8] text-[#B86B56]">參考連結 ↗</a>` : ""}
           </div>
         </div>
       `).join("");
     }
 
-    // =====================================================
     // TAB 2: ZONES
-    // =====================================================
     function getZoneKeywords(zoneName) {
       if (!zoneName) return [];
       const base = [zoneName];
@@ -1003,6 +1161,14 @@
       renderZoneResults(true);
     }
 
+    function selectZoneByIndex(idx) {
+      const z = state.zones[idx];
+      if (z) selectZone(z);
+    }
+    function removeZoneByIndex(idx) {
+      const z = state.zones[idx];
+      if (z) removeZone(z);
+    }
     function removeZoneAlias(alias) {
       const z = state.activeZone;
       if (!z || !state.customAliases[z]) return;
@@ -1011,20 +1177,39 @@
       renderZones();
       renderZoneResults(true);
     }
-
+    function removeZoneAliasByIndex(idx) {
+      const z = state.activeZone;
+      if (!z || !state.customAliases[z]) return;
+      const alias = state.customAliases[z][idx];
+      if (alias !== undefined) removeZoneAlias(alias);
+    }
+    let _currentZoneTags = [];
     function setZoneTagFilter(tag) {
       state.zoneTagFilter = state.zoneTagFilter === tag ? "" : tag;
       renderZoneResults(true);
     }
+    function setZoneTagFilterByIndex(idx) {
+      const tag = _currentZoneTags[idx];
+      if (tag !== undefined) setZoneTagFilter(tag);
+    }
+    function safeExternalUrl(url) {
+      const raw = String(url || "").trim();
+      if (!raw) return "";
+      try {
+        const parsed = new URL(raw);
+        if (parsed.protocol === "https:" || parsed.protocol === "http:") return parsed.href;
+      } catch (e) {}
+      return "";
+    }
 
     function renderZones() {
       const chips = document.getElementById("zoneChips");
-      chips.innerHTML = state.zones.map(z => {
+      chips.innerHTML = state.zones.map((z, idx) => {
         const active = z === state.activeZone;
         return `
-          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs max-w-full ${active ? "bg-[#6B8271] text-white font-semibold" : "bg-[#F3EEE6] text-[#2C2825]"}">
-            <button onclick="selectZone('${escapeHtml(z)}')" class="truncate max-w-[160px]">${escapeHtml(z)}</button>
-            <button onclick="removeZone('${escapeHtml(z)}')" class="shrink-0 opacity-80 hover:opacity-100">×</button>
+          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs max-w-full ${active ? "bg-[#6B8271] text-white font-semibold shadow-sm" : "bg-[#F3EEE6] text-[#2C2825]"}">
+            <button onclick="selectZoneByIndex(${idx})" class="truncate max-w-[160px]">${escapeHtml(z)}</button>
+            <button onclick="removeZoneByIndex(${idx})" class="shrink-0 opacity-80 hover:opacity-100">×</button>
           </span>
         `;
       }).join("");
@@ -1040,7 +1225,7 @@
       const custom = state.customAliases[state.activeZone] || [];
       document.getElementById("aliasChips").innerHTML =
         builtIn.map(a => `<span class="text-[10px] px-2 py-0.5 rounded bg-[#EBF0EC] text-[#4E6454]">${escapeHtml(a)}</span>`).join("") +
-        custom.map(a => `<span class="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded bg-[#FAF3E0] text-[#9E7B2C]">${escapeHtml(a)}<button onclick="removeZoneAlias('${escapeHtml(a)}')">×</button></span>`).join("");
+        custom.map((a, i) => `<span class="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded bg-[#FAF3E0] text-[#9E7B2C]">${escapeHtml(a)}<button onclick="removeZoneAliasByIndex(${i})">×</button></span>`).join("");
     }
 
     function getMatchedZonePlaces() {
@@ -1057,8 +1242,9 @@
     function renderZoneResults(flash = false) {
       let matched = getMatchedZonePlaces();
       const allTags = Array.from(new Set(matched.flatMap(p => p.tags || [])));
-      document.getElementById("zoneTagFilterBar").innerHTML = allTags.map(t => `
-        <button onclick="setZoneTagFilter('${escapeHtml(t)}')" class="text-[11px] px-2.5 py-0.5 rounded-full border ${state.zoneTagFilter === t ? "bg-[#6B8271] text-white border-[#6B8271]" : "bg-white text-[#5C554F] border-[#E6DFD3]"}">#${escapeHtml(t)}</button>
+      _currentZoneTags = allTags;
+      document.getElementById("zoneTagFilterBar").innerHTML = allTags.map((t, i) => `
+        <button onclick="setZoneTagFilterByIndex(${i})" class="text-[11px] px-2.5 py-0.5 rounded-full border ${state.zoneTagFilter === t ? "bg-[#6B8271] text-white border-[#6B8271]" : "bg-white text-[#5C554F] border-[#E6DFD3]"}">#${escapeHtml(t)}</button>
       `).join("");
 
       if (state.zoneTagFilter) {
@@ -1077,14 +1263,14 @@
         return;
       }
       list.innerHTML = matched.map(p => `
-        <div class="card p-3 flex items-center justify-between gap-2">
+        <div class="card place-card p-3 flex items-center justify-between gap-2">
           <div class="min-w-0">
             <div class="text-sm font-bold text-[#2C2825] truncate">${escapeHtml(p.name)}</div>
             <div class="text-[11px] text-[#787069] truncate">${escapeHtml(p.address || "")}</div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <a href="${mapsUrl(p.name, p.address)}" target="_blank" rel="noopener" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#EBF0EC] text-[#4E6454]">地圖 ↗</a>
-            ${p.link ? `<a href="${escapeHtml(p.link)}" target="_blank" rel="noopener" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#F7ECE8] text-[#B86B56]">連結 ↗</a>` : ""}
+            ${safeExternalUrl(p.link) ? `<a href="${escapeHtml(safeExternalUrl(p.link))}" target="_blank" rel="noopener" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#F7ECE8] text-[#B86B56]">連結 ↗</a>` : ""}
           </div>
         </div>
       `).join("");
@@ -1111,9 +1297,7 @@
       showToast(added ? `已代入 ${added} 筆地點至 B 區` : "地點皆已在 B 區選項中");
     }
 
-    // =====================================================
-    // TAB 3: VOTING (A & B)
-    // =====================================================
+    // TAB 3: VOTING
     function isVoteExpiredOrClosed(part) {
       const v = part === "A" ? state.voteA : state.voteB;
       if (v.closed) return true;
@@ -1130,14 +1314,12 @@
       saveState();
       renderVoting();
     }
-
     function updateVoteASettings() {
       state.voteA.mode = document.getElementById("voteAMode").value;
       state.voteA.deadline = document.getElementById("voteADeadline").value;
       saveState();
       renderVoting();
     }
-
     function updateVoteBSettings() {
       state.voteB.mode = document.getElementById("voteBMode").value;
       state.voteB.deadline = document.getElementById("voteBDeadline").value;
@@ -1145,7 +1327,6 @@
       saveState();
       renderVoting();
     }
-
     function toggleExcludeDate(iso) {
       const arr = state.voteA.excluded;
       const idx = arr.indexOf(iso);
@@ -1154,7 +1335,6 @@
       saveState();
       renderVoting();
     }
-
     function getDateRangeList() {
       if (!state.voteA.start || !state.voteA.end) return [];
       const s = new Date(state.voteA.start + "T00:00:00");
@@ -1170,7 +1350,6 @@
       }
       return out;
     }
-
     function importAvailableDatesToVoteA() {
       const dates = getDateRangeList().filter(d => !state.voteA.excluded.includes(d));
       if (!dates.length) return showToast("沒有剩餘可投票的日期");
@@ -1181,7 +1360,6 @@
       renderVoting();
       showToast(`已匯入 ${dates.length} 個日期至投票`);
     }
-
     function addVoteBOption() {
       if (isVoteExpiredOrClosed("B")) return showToast("B 區投票已結束");
       const label = document.getElementById("voteBNewName").value.trim();
@@ -1196,7 +1374,6 @@
       saveState();
       renderVoting();
     }
-
     function toggleVote(part, optId) {
       if (isVoteExpiredOrClosed(part)) return showToast("投票已結束，無法再投票");
       const v = part === "A" ? state.voteA : state.voteB;
@@ -1213,20 +1390,16 @@
       saveState();
       renderVoting();
     }
-
     function countVotes(part) {
       const v = part === "A" ? state.voteA : state.voteB;
       const counts = {};
       (v.options || []).forEach(o => counts[o.id] = 0);
       Object.values(v.votes || {}).forEach(arr => {
         if (!Array.isArray(arr)) return;
-        arr.forEach(id => {
-          if (counts[id] !== undefined) counts[id]++;
-        });
+        arr.forEach(id => { if (counts[id] !== undefined) counts[id]++; });
       });
       return counts;
     }
-
     function getWinners(part) {
       const v = part === "A" ? state.voteA : state.voteB;
       const counts = countVotes(part);
@@ -1235,7 +1408,6 @@
       if (max === 0) return [];
       return (v.options || []).filter(o => counts[o.id] === max);
     }
-
     function toggleCloseVote(part) {
       const v = part === "A" ? state.voteA : state.voteB;
       v.closed = !v.closed;
@@ -1243,7 +1415,6 @@
       renderVoting();
       showToast(v.closed ? `${part} 區已結束並鎖定投票` : `${part} 區已重新開放投票`);
     }
-
     function clearVote(part) {
       if (!confirm(`確定要清空 ${part} 區投票選項與票數嗎？`)) return;
       if (part === "A") {
@@ -1260,7 +1431,6 @@
     }
 
     function renderVoting() {
-      // Sync config inputs
       document.getElementById("calStart").value = state.voteA.start || "";
       document.getElementById("calEnd").value = state.voteA.end || "";
       document.getElementById("voteAMode").value = state.voteA.mode || "multi";
@@ -1269,7 +1439,6 @@
       document.getElementById("voteBDeadline").value = state.voteB.deadline || "";
       document.getElementById("voteBAllowAdd").checked = !!state.voteB.allowAdd;
 
-      // Render 7-column Calendar (Sun - Sat)
       const dates = getDateRangeList();
       document.getElementById("excludedCount").textContent = (state.voteA.excluded || []).length;
       const calGrid = document.getElementById("calGrid");
@@ -1279,9 +1448,7 @@
         const firstParts = dates[0].split("-");
         const firstDayOfWeek = new Date(Number(firstParts[0]), Number(firstParts[1]) - 1, Number(firstParts[2])).getDay();
         let html = "";
-        for (let i = 0; i < firstDayOfWeek; i++) {
-          html += `<div class="cal-cell empty"></div>`;
-        }
+        for (let i = 0; i < firstDayOfWeek; i++) html += `<div class="cal-cell empty"></div>`;
         dates.forEach(iso => {
           const isEx = state.voteA.excluded.includes(iso);
           const dayNum = Number(iso.split("-")[2]);
@@ -1296,13 +1463,12 @@
         calGrid.innerHTML = html;
       }
 
-      // Render Part A Ballot
       const lockedA = isVoteExpiredOrClosed("A");
       const countsA = countVotes("A");
       const winnersA = lockedA ? getWinners("A").map(w => w.id) : [];
       const myVotesA = (state.voteA.votes && state.voteA.votes[voterId]) || [];
       document.getElementById("voteAStatusBadge").textContent = lockedA ? "已截止" : "進行中";
-      document.getElementById("voteAStatusBadge").className = "text-[10px] px-2 py-0.5 rounded-full font-semibold shrink-0 " + (lockedA ? "bg-[#F7ECE8] text-[#B86B56]" : "bg-[#EBF0EC] text-[#4E6454]");
+      document.getElementById("voteAStatusBadge").className = "text-[10px] px-2.5 py-0.5 rounded-full font-semibold shrink-0 " + (lockedA ? "bg-[#F7ECE8] text-[#B86B56]" : "bg-[#EBF0EC] text-[#4E6454]");
       document.getElementById("closeVoteABtn").textContent = state.voteA.closed ? "重開投票" : "結束投票";
       document.getElementById("voteADeadlineLabel").textContent = state.voteA.deadline ? `截止：${state.voteA.deadline.replace("T", " ")}` : "";
 
@@ -1334,13 +1500,12 @@
         }).join("");
       }
 
-      // Render Part B Ballot
       const lockedB = isVoteExpiredOrClosed("B");
       const countsB = countVotes("B");
       const winnersB = lockedB ? getWinners("B").map(w => w.id) : [];
       const myVotesB = (state.voteB.votes && state.voteB.votes[voterId]) || [];
       document.getElementById("voteBStatusBadge").textContent = lockedB ? "已截止" : "進行中";
-      document.getElementById("voteBStatusBadge").className = "text-[10px] px-2 py-0.5 rounded-full font-semibold shrink-0 " + (lockedB ? "bg-[#F7ECE8] text-[#B86B56]" : "bg-[#EBF0EC] text-[#4E6454]");
+      document.getElementById("voteBStatusBadge").className = "text-[10px] px-2.5 py-0.5 rounded-full font-semibold shrink-0 " + (lockedB ? "bg-[#F7ECE8] text-[#B86B56]" : "bg-[#EBF0EC] text-[#4E6454]");
       document.getElementById("closeVoteBBtn").textContent = state.voteB.closed ? "重開投票" : "結束投票";
       document.getElementById("voteBDeadlineLabel").textContent = state.voteB.deadline ? `截止：${state.voteB.deadline.replace("T", " ")}` : "";
       document.getElementById("voteBAddBox").classList.toggle("hidden", lockedB || (viewMode === "vote_b" && !state.voteB.allowAdd));
@@ -1372,7 +1537,7 @@
               </button>
               <div class="flex items-center gap-1.5 mt-2">
                 <a href="${mapsUrl(o.label, o.address)}" target="_blank" rel="noopener" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#EBF0EC] text-[#4E6454]">地圖 ↗</a>
-                ${o.link ? `<a href="${escapeHtml(o.link)}" target="_blank" rel="noopener" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#F7ECE8] text-[#B86B56]">參考 ↗</a>` : ""}
+                ${safeExternalUrl(o.link) ? `<a href="${escapeHtml(safeExternalUrl(o.link))}" target="_blank" rel="noopener" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#F7ECE8] text-[#B86B56]">參考 ↗</a>` : ""}
                 ${o.address ? `<span class="text-[10px] text-[#787069] truncate">${escapeHtml(o.address)}</span>` : ""}
               </div>
             </div>
@@ -1395,7 +1560,6 @@
       copyText(finalUrl, label);
     }
 
-    // Clean html2canvas screenshot export
     async function exportScreenshot(type) {
       const stage = document.getElementById("captureStage");
       const countsA = countVotes("A");
@@ -1405,32 +1569,38 @@
       const winAIds = winA.map(x => x.id);
 
       let html = `
-        <div style="font-family:'Noto Sans TC',sans-serif;color:#2C2825;line-height:1.5;">
-          <div style="border-bottom:2px solid #E6DFD3;padding-bottom:10px;margin-bottom:14px;">
-            <div style="font-size:20px;font-weight:700;letter-spacing:1px;">Carnet de Repas · 聚餐結果</div>
-            <div style="font-size:12px;color:#787069;margin-top:2px;">房號：${escapeHtml(currentRoom)}</div>
+        <div style="font-family:'Noto Sans TC',sans-serif;color:#2C2825;line-height:1.5;border:1.5px solid #E6DFD3;border-radius:16px;padding:18px;background:#FFFFFF;">
+          <div style="height:4px;border-radius:999px;background:linear-gradient(90deg,#6B8271,#C29B48,#B86B56);margin-bottom:12px;"></div>
+          <div style="border-bottom:1.5px dashed #E6DFD3;padding-bottom:10px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:flex-start;">
+            <div>
+              <div style="font-size:20px;font-weight:700;letter-spacing:0.6px;">Carnet de Repas</div>
+              <div style="font-size:12px;color:#787069;margin-top:2px;">聚餐投票結果・房號：${escapeHtml(currentRoom)}</div>
+            </div>
+            <div style="font-size:10px;color:#B86B56;border:1px dashed #B86B56;padding:2px 7px;border-radius:6px;transform:rotate(5deg);">2026</div>
+          </div>
       `;
       if (type === "AB" && winA.length) {
-        html += `<div style="margin-top:8px;padding:6px 10px;background:#FAF3E0;border:1.5px solid #C29B48;border-radius:8px;font-size:13px;font-weight:700;color:#8C6B20;">★ 勝出日期：${winA.map(w => escapeHtml(w.label)).join("、")}</div>`;
+        html += `<div style="margin-bottom:12px;padding:8px 12px;background:#FAF3E0;border:1.5px solid #C29B48;border-radius:10px;font-size:13px;font-weight:700;color:#8C6B20;">★ 勝出日期：${winA.map(w => escapeHtml(w.label)).join("、")}</div>`;
       }
-      html += `</div>`;
 
-      if (type === "A") {
-        html += `<div style="font-size:14px;font-weight:700;margin-bottom:8px;">A 區｜聚餐日期投票</div>`;
-        state.voteA.options.forEach(o => {
-          const isWin = winAIds.includes(o.id);
-          html += `<div style="padding:8px 10px;margin-bottom:6px;border-radius:8px;background:${isWin ? "#FAF3E0" : "#FFFFFF"};border:${isWin ? "2px solid #C29B48" : "1px solid #E6DFD3"};display:flex;justify-content:space-between;font-size:13px;">
-            <span>${escapeHtml(o.label)} ${isWin ? "★" : ""}</span><strong>${countsA[o.id] || 0} 票</strong>
+      const renderSectionHtml = (title, options, counts, winIds) => {
+        if (!options || !options.length) {
+          return `<div style="font-size:13px;font-weight:700;margin-bottom:8px;color:#4E6454;">${title}</div><div style="font-size:12px;color:#787069;margin-bottom:12px;">尚無投票選項</div>`;
+        }
+        let s = `<div style="font-size:13px;font-weight:700;margin-bottom:8px;color:#4E6454;">${title}</div>`;
+        options.forEach(o => {
+          const isWin = winIds.includes(o.id);
+          s += `<div style="padding:8px 10px;margin-bottom:6px;border-radius:10px;background:${isWin ? "#FAF3E0" : "#FAF7F2"};border:${isWin ? "2px solid #C29B48" : "1px solid #E6DFD3"};display:flex;justify-content:space-between;font-size:13px;">
+            <span>${escapeHtml(o.label)} ${isWin ? "★" : ""}</span><strong>${counts[o.id] || 0} 票</strong>
           </div>`;
         });
-      } else {
-        html += `<div style="font-size:14px;font-weight:700;margin-bottom:8px;">B 區｜聚餐地點投票</div>`;
-        state.voteB.options.forEach(o => {
-          const isWin = winBIds.includes(o.id);
-          html += `<div style="padding:8px 10px;margin-bottom:6px;border-radius:8px;background:${isWin ? "#FAF3E0" : "#FFFFFF"};border:${isWin ? "2px solid #C29B48" : "1px solid #E6DFD3"};display:flex;justify-content:space-between;font-size:13px;">
-            <span>${escapeHtml(o.label)} ${isWin ? "★" : ""}</span><strong>${countsB[o.id] || 0} 票</strong>
-          </div>`;
-        });
+        return s;
+      };
+      if (type === "A" || type === "AB") {
+        html += renderSectionHtml("CHAPITRE A｜聚餐日期投票", state.voteA.options, countsA, winAIds);
+      }
+      if (type === "B" || type === "AB") {
+        html += renderSectionHtml("CHAPITRE B｜聚餐地點投票", state.voteB.options, countsB, winBIds);
       }
       html += `</div>`;
       stage.innerHTML = html;
@@ -1452,9 +1622,7 @@
       renderVoting();
     }
 
-    // Boot
     (function init() {
-      // Load snapshot from #data= if present (ensures copied share links always show exact options)
       if (window.location.hash && window.location.hash.includes("data=")) {
         const rawB64 = window.location.hash.split("data=")[1];
         const decoded = decodeStatePayload(rawB64);
