@@ -1308,15 +1308,27 @@
         custom.map((a, i) => `<span class="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded bg-[#FAF3E0] text-[#9E7B2C]">${escapeHtml(a)}<button onclick="removeZoneAliasByIndex(${i})">×</button></span>`).join("");
     }
 
-    function getMatchedZonePlaces() {
+    function getMatchedZonePlaces(includeTagFilter = false) {
       const liveInput = (document.getElementById("zoneInput").value || "").trim();
       const targetZones = liveInput ? [liveInput] : (state.activeZone ? [state.activeZone] : state.zones);
-      if (!targetZones.length) return state.places;
-      const keywords = Array.from(new Set(targetZones.flatMap(z => getZoneKeywords(z)))).map(k => k.toLowerCase());
-      return state.places.filter(p => {
-        const hay = `${p.name} ${p.address} ${p.note}`.toLowerCase();
-        return keywords.some(k => hay.includes(k));
-      });
+      let matched = state.places;
+      if (targetZones.length) {
+        const keywords = Array.from(new Set(targetZones.flatMap(z => getZoneKeywords(z)))).map(k => k.toLowerCase());
+        matched = matched.filter(p => {
+          const hay = `${p.name} ${p.address} ${p.note}`.toLowerCase();
+          return keywords.some(k => hay.includes(k));
+        });
+      }
+      if (includeTagFilter) {
+        const activeFilters = Array.isArray(state.zoneTagFilters) ? state.zoneTagFilters : [];
+        if (activeFilters.length) {
+          matched = matched.filter(p => {
+            const pTags = p.tags || [];
+            return activeFilters.every(f => pTags.includes(f));
+          });
+        }
+      }
+      return matched;
     }
 
     function renderZoneResults(flash = false) {
@@ -1365,24 +1377,33 @@
     }
 
     function importZoneToVoteB() {
-      const matched = getMatchedZonePlaces();
-      if (!matched.length) return showToast("目前聚餐範圍沒有可代入的地點");
-      const existing = state.voteB.options.map(o => o.label);
-      let added = 0;
-      matched.forEach(p => {
-        if (!existing.includes(p.name)) {
-          state.voteB.options.push({
-            id: "ob_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-            label: p.name,
-            address: p.address || "",
-            link: p.link || ""
-          });
-          added++;
+      const matched = getMatchedZonePlaces(true);
+      if (!matched.length) return showToast("目前聚餐範圍與標籤篩選下沒有可代入的地點");
+      const matchedNames = new Set(matched.map(p => p.name));
+      // 僅保留目前篩選結果中的地點，避免把先前未篩選或全部地點殘留進投票 B 區
+      const prevByLabel = new Map(state.voteB.options.map(o => [o.label, o]));
+      const nextOptions = matched.map((p, idx) => {
+        const prev = prevByLabel.get(p.name);
+        return prev ? { ...prev, address: p.address || prev.address || "", link: p.link || prev.link || "" } : {
+          id: "ob_" + Date.now() + "_" + idx + "_" + Math.random().toString(36).slice(2, 5),
+          label: p.name,
+          address: p.address || "",
+          link: p.link || ""
+        };
+      });
+      const validIds = new Set(nextOptions.map(o => o.id));
+      const nextVotes = {};
+      Object.entries(state.voteB.votes || {}).forEach(([vid, arr]) => {
+        if (Array.isArray(arr)) {
+          const filtered = arr.filter(id => validIds.has(id));
+          if (filtered.length) nextVotes[vid] = filtered;
         }
       });
+      state.voteB.options = nextOptions;
+      state.voteB.votes = nextVotes;
       saveState();
       switchTab("voting");
-      showToast(added ? `已代入 ${added} 筆地點至 B 區` : "地點皆已在 B 區選項中");
+      showToast(`已代入目前篩選的 ${nextOptions.length} 筆地點至 B 區`);
     }
 
     // TAB 3: VOTING
