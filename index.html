@@ -492,6 +492,7 @@
               代入投票 B 區 ↗
             </button>
           </div>
+          <div id="zoneFilterSummary" class="px-1 text-[11px] text-[#5C554F] flex flex-wrap items-center gap-1.5"></div>
           <div id="zoneTagFilterBar" class="flex flex-wrap gap-1.5"></div>
           <div id="zoneMatchedList" class="space-y-2.5"></div>
         </div>
@@ -1331,11 +1332,32 @@
       return matched;
     }
 
+    function getActiveZoneLabel() {
+      const liveInput = (document.getElementById("zoneInput").value || "").trim();
+      if (liveInput) return liveInput;
+      if (state.activeZone) return state.activeZone;
+      if (Array.isArray(state.zones) && state.zones.length) return state.zones.join("、");
+      return "全部範圍";
+    }
+
     function renderZoneResults(flash = false) {
-      let matched = getMatchedZonePlaces();
-      const allTags = Array.from(new Set(matched.flatMap(p => p.tags || [])));
-      _currentZoneTags = allTags;
+      const zonePlaces = getMatchedZonePlaces(false);
       const activeFilters = Array.isArray(state.zoneTagFilters) ? state.zoneTagFilters : [];
+      // 標籤候選集包含範圍內地點標籤與目前已選標籤，避免多選交集後誤把其他標籤藏掉
+      const allTags = Array.from(new Set([...zonePlaces.flatMap(p => p.tags || []), ...activeFilters]));
+      _currentZoneTags = allTags;
+
+      const zoneLabel = getActiveZoneLabel();
+      const summaryEl = document.getElementById("zoneFilterSummary");
+      if (summaryEl) {
+        const tagText = activeFilters.length ? activeFilters.map(t => `#${t}`).join(" + ") : "未選標籤";
+        summaryEl.innerHTML = `
+          <span class="px-2 py-0.5 rounded-md bg-[#FAF3E0] text-[#8C6B20] font-semibold">範圍：${escapeHtml(zoneLabel)}</span>
+          <span class="text-[#787069]">＋</span>
+          <span class="px-2 py-0.5 rounded-md bg-[#EBF0EC] text-[#4E6454] font-semibold">標籤交集：${escapeHtml(tagText)}</span>
+        `;
+      }
+
       const clearBtn = activeFilters.length
         ? `<button onclick="clearZoneTagFilters()" class="text-[11px] px-2.5 py-0.5 rounded-full border border-[#B86B56] bg-[#F7ECE8] text-[#B86B56] font-semibold">清除篩選 (${activeFilters.length})</button>`
         : "";
@@ -1344,13 +1366,7 @@
         return `<button onclick="setZoneTagFilterByIndex(${i})" class="text-[11px] px-2.5 py-0.5 rounded-full border ${isOn ? "bg-[#6B8271] text-white border-[#6B8271] font-semibold" : "bg-white text-[#5C554F] border-[#E6DFD3]"}">${isOn ? "✓ " : ""}#${escapeHtml(t)}</button>`;
       }).join("") + clearBtn;
 
-      if (activeFilters.length) {
-        matched = matched.filter(p => {
-          const pTags = p.tags || [];
-          return activeFilters.every(f => pTags.includes(f));
-        });
-      }
-
+      const matched = getMatchedZonePlaces(true);
       document.getElementById("zoneMatchedCount").textContent = matched.length;
       const list = document.getElementById("zoneMatchedList");
       if (flash) {
@@ -1359,7 +1375,8 @@
         list.classList.add("flash-highlight");
       }
       if (!matched.length) {
-        list.innerHTML = `<div class="card p-4 text-center text-xs text-[#787069]">此範圍暫無符合地點，可試著補充路名關鍵字！</div>`;
+        const condText = activeFilters.length ? `「${zoneLabel}」＋ ${activeFilters.map(t => `#${t}`).join(" ＋ ")}` : `「${zoneLabel}」`;
+        list.innerHTML = `<div class="card p-4 text-center text-xs text-[#787069]">目前需同時符合 ${escapeHtml(condText)}，尚無符合地點！</div>`;
         return;
       }
       list.innerHTML = matched.map(p => `
@@ -1367,6 +1384,7 @@
           <div class="min-w-0">
             <div class="text-sm font-bold text-[#2C2825] truncate">${escapeHtml(p.name)}</div>
             <div class="text-[11px] text-[#787069] truncate">${escapeHtml(p.address || "")}</div>
+            ${(p.tags && p.tags.length) ? `<div class="flex flex-wrap gap-1 mt-1">${p.tags.map(t => `<span class="text-[10px] px-1.5 py-0.5 rounded bg-[#F3EEE6] text-[#5C554F]">#${escapeHtml(t)}</span>`).join("")}</div>` : ""}
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <a href="${mapsUrl(p.name, p.address)}" target="_blank" rel="noopener" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#EBF0EC] text-[#4E6454]">地圖 ↗</a>
